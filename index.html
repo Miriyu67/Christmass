@@ -25,6 +25,8 @@ button{font:inherit}
 #intro-stage{position:relative;width:min(1100px,100%);height:min(70svh,620px);min-height:340px;aspect-ratio:16/9;background:#171a2b;overflow:hidden;border:3px solid #c9a878;box-shadow:0 0 0 3px #211b31,0 12px 34px #0009}
 #stage-background{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#171a2b}
 #vanya{position:absolute;z-index:2;right:5%;bottom:22%;height:76%;max-width:48%;object-fit:contain;object-position:bottom;image-rendering:pixelated;display:none;filter:drop-shadow(0 2px 3px #0008)}
+#intro-snow{z-index:3;display:none}
+#intro-snow.active{display:block}
 #dialogue-frame{position:absolute;z-index:4;left:2%;right:2%;bottom:2%;height:36%;background:url("dialogue-frame(1).png") center/100% 100% no-repeat;display:flex;align-items:stretch;padding:0;cursor:pointer;touch-action:manipulation}
 #dialogue-content{position:absolute;left:9%;right:9%;top:24%;bottom:24%;width:auto;height:auto;overflow:auto;padding:0;text-align:left;scrollbar-width:none}#dialogue-content::-webkit-scrollbar{display:none}
 #speaker-plate{display:none;position:absolute;z-index:5;left:5%;top:-13%;width:min(245px,35%);height:31%;background:url("nameplate(1)-1.png") center/100% 100% no-repeat;align-items:center;justify-content:center;padding:0 8% 0 13%;font:bold clamp(12px,1.8vw,18px) monospace;color:#fff0d1;text-shadow:1px 2px #28172b}
@@ -107,6 +109,7 @@ h1{font:700 clamp(25px,5vw,44px)/1.12 Georgia,serif;letter-spacing:2px;color:#ff
   <div id="intro-stage">
     <img id="stage-background" src="bus.png" alt="">
     <img id="vanya" src="vanya-1.png" alt="Ваня">
+    <div class="snow" id="intro-snow" aria-hidden="true"></div>
     <div id="dialogue-frame" role="button" tabindex="0" aria-label="Нажмите, чтобы продолжить">
       <div id="speaker-plate"><span id="speaker-name">Ваня</span></div>
       <div id="dialogue-content"><p id="dialogue-text" class="narration"></p></div>
@@ -149,22 +152,64 @@ const dialogueText=document.getElementById('dialogue-text');
 const speakerPlate=document.getElementById('speaker-plate');
 const speakerName=document.getElementById('speaker-name');
 const dialogueFrame=document.getElementById('dialogue-frame');
+const dialogueContent=document.getElementById('dialogue-content');
+const introSnow=document.getElementById('intro-snow');
 const continueHint=document.getElementById('continue-hint');
 
 const introPages=[
- {scene:'bus',type:'narration',text:"Шум автобуса был привычным сопровождением в моем пути. Мало места, 'блаженный' запах мандарин, чьей-то покупной елки и пота от духоты переполненного транспорта."},
- {scene:'bus',type:'narration',text:"Я держался за поручни, ведь почему-то проявил глупую вежливость и уступил женщине место, отчего сейчас мучаюсь с затекшей поднятой рукой, но с чувством справедливости, которое покидало меня уже на сороковой минуте поездки."},
- {scene:'bus',type:'narration',text:"Тяжело когда твои друзья живут так далеко, едва ли мы могли свидеться все вместе, это было очень редко, и то не особо надолго, но сегодня особенный день."},
- {scene:'bus',type:'narration',text:"Предверье нового года."},
- {scene:'bus',type:'narration',text:"Впервые мы проведем такой праздник вместе, я очень ждал этот день, готовился к нему (в основном морально), а так же уверял тревожную мать, что меня не продадут на органы на первой же остановке."},
- {scene:'bus-stop',type:'narration',text:"Наконец зашумели тормоза автобуса. Куча вялых тел повалились вон из автобуса, а некоторые наглые идиоты на остановке все ещё не запомнили, что сначала выходят, а потом заходят."},
- {scene:'bus-stop',type:'narration',text:"Протолкнувшись мимо кучи людей я вырвался на холодный воздух. Ветер обдувал мое лицо и шею, ведь похоже что мой глуповатый мозг решил, что красота не по погоде ценнее здоровья."},
- {scene:'bus-stop',type:'speech',speaker:'Ваня',portrait:'vanya-1.png',text:'"Брр.. холодно... может все таки стоило брать шапку.."'}
+ {scene:'bus',type:'narration',text:"Шум автобуса был привычным сопровождением в моём пути. Мало места, «блаженный» запах мандаринов, чьей-то покупной ёлки и пота от духоты переполненного транспорта."},
+ {scene:'bus',type:'narration',text:"Я держался за поручни, ведь почему-то проявил глупую вежливость и уступил женщине место, отчего сейчас мучаюсь с затёкшей поднятой рукой, но с чувством справедливости, которое покидало меня уже на сороковой минуте поездки."},
+ {scene:'bus',type:'narration',text:"Тяжело, когда твои друзья живут так далеко, едва ли мы могли свидеться все вместе, это было очень редко, и то не особо надолго, но сегодня особенный день."},
+ {scene:'bus',type:'narration',text:"Преддверие Нового года."},
+ {scene:'bus',type:'narration',text:"Впервые мы проведём такой праздник вместе, я очень ждал этот день, готовился к нему (в основном морально), а также уверял тревожную мать, что меня не продадут на органы на первой же остановке."},
+ {scene:'bus-stop',type:'narration',text:"Наконец зашумели тормоза автобуса. Куча вялых тел повалилась вон из автобуса, а некоторые наглые идиоты на остановке всё ещё не запомнили, что сначала выходят, а потом заходят."},
+ {scene:'bus-stop',type:'narration',text:"Протолкнувшись мимо кучи людей, я вырвался на холодный воздух. Ветер обдувал моё лицо и шею, ведь, похоже, мой глуповатый мозг решил, что красота не по погоде ценнее здоровья."},
+ {scene:'bus-stop',type:'speech',speaker:'Ваня',portrait:'vanya-1.png',text:'"Брр... холодно... может, всё-таки стоило брать шапку..."'}
 ];
 let pageIndex=0;
+let typingTimer=null;
+let isTyping=false;
+let currentFullText='';
+let charIndex=0;
+
+function stopTyping(){
+ if(typingTimer!==null){clearTimeout(typingTimer);typingTimer=null;}
+ isTyping=false;
+}
+function finishTyping(){
+ stopTyping();
+ dialogueText.textContent=currentFullText;
+ continueHint.style.visibility='visible';
+}
+function typeNextChar(){
+ if(charIndex>=currentFullText.length){
+  finishTyping();
+  return;
+ }
+ const ch=currentFullText[charIndex++];
+ dialogueText.textContent+=ch;
+ if(dialogueContent.scrollHeight>dialogueContent.clientHeight){
+  dialogueContent.scrollTop=dialogueContent.scrollHeight;
+ }
+ let delay=24;
+ if(ch==='.'||ch==='!'||ch==='?'||ch==='…')delay=140;
+ else if(ch===','||ch===';'||ch===':')delay=70;
+ typingTimer=setTimeout(typeNextChar,delay);
+}
+function startTyping(text){
+ stopTyping();
+ currentFullText=text;
+ charIndex=0;
+ dialogueText.textContent='';
+ dialogueContent.scrollTop=0;
+ continueHint.style.visibility='hidden';
+ isTyping=true;
+ typingTimer=setTimeout(typeNextChar,16);
+}
 function showPage(){
  const page=introPages[pageIndex];
  stageBackground.src=page.scene==='bus'?'bus.png':'bus-stop.png';
+ introSnow.classList.toggle('active',page.scene==='bus-stop');
  if(page.type==='speech'){
   vanya.src=page.portrait;
   vanya.style.display='block';
@@ -176,8 +221,7 @@ function showPage(){
   speakerPlate.style.display='none';
   dialogueText.className='narration';
  }
- dialogueText.textContent=page.text;
- document.getElementById('dialogue-content').scrollTop=0;
+ startTyping(page.text);
 }
 function startIntro(){
  titleScreen.style.display='none';
@@ -191,8 +235,14 @@ function startIntro(){
 }
 function advanceIntro(){
  if(!introScreen.classList.contains('visible'))return;
+ if(isTyping){
+  finishTyping();
+  return;
+ }
  if(pageIndex<introPages.length-1){pageIndex++;showPage();}
  else{
+  stopTyping();
+  introSnow.classList.remove('active');
   introScreen.classList.remove('visible');
   introScreen.style.display='none';
   villageScreen.style.display='block';
@@ -201,6 +251,8 @@ function advanceIntro(){
  }
 }
 function backToTitle(){
+ stopTyping();
+ introSnow.classList.remove('active');
  introScreen.classList.remove('visible');
  introScreen.style.display='none';
  villageScreen.classList.remove('visible');
@@ -224,20 +276,21 @@ document.querySelectorAll('.hotspot').forEach(button=>button.addEventListener('c
  document.getElementById('dialog-title').textContent=title;
  document.getElementById('dialog-text').textContent=message;
 }));
-function createSnow(layerId,count){
+function createSnow(layerId,count,minDuration=6,durationSpan=9){
  const layer=document.getElementById(layerId);
  for(let i=0;i<count;i++){
   const flake=document.createElement('span');
   flake.className='flake';
   flake.textContent=Math.random()>.5?'✦':'·';
   flake.style.left=(Math.random()*100)+'%';
-  flake.style.animationDuration=(6+Math.random()*9)+'s';
+  flake.style.animationDuration=(minDuration+Math.random()*durationSpan)+'s';
   flake.style.animationDelay=(-Math.random()*12)+'s';
   flake.style.opacity=(.3+Math.random()*.65);
   layer.appendChild(flake);
  }
 }
 createSnow('title-snow',48);
+createSnow('intro-snow',34,8,10);
 createSnow('map-snow',34);
 </script>
 </body>
