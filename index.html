@@ -29,10 +29,26 @@ button{font:inherit}
 #intro-snow.active{display:block}
 #phone-overlay{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:#0e1222;cursor:pointer;touch-action:manipulation;overflow:hidden}
 #phone-overlay.active{display:flex}
+#phone-overlay.standalone{position:fixed;z-index:40;background:rgba(10,13,26,.92);padding:12px}
 #phone-overlay:focus-visible{outline:3px dashed #ffe3ad;outline-offset:-4px}
-#phone-frame{position:relative;height:100%;width:auto;max-width:100%;max-height:100%;aspect-ratio:16/9;flex:none;overflow:hidden;container-type:inline-size}
-#phone-img{display:block;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;user-select:none;-webkit-user-drag:none}
+#phone-frame{position:relative;height:100%;width:auto;max-width:100%;max-height:100%;aspect-ratio:16/9;flex:none;overflow:hidden;container-type:inline-size;background:#0e1222}
+#phone-img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;user-select:none;-webkit-user-drag:none}
+#phone-back-btn{position:absolute;z-index:6;left:34.9%;top:11.5%;width:4.2%;height:8.5%;border:0;border-radius:6px;background:transparent;cursor:pointer;touch-action:manipulation;padding:0}
+#phone-back-btn:hover,#phone-back-btn:focus-visible{background:rgba(255,255,255,.12);outline:none}
+#phone-list-header{position:absolute;z-index:5;left:38.8%;right:34.77%;top:10.76%;height:10.25%;display:none;align-items:center;padding-left:1.2%;background:#171a31;color:#f3f5ff;font:700 clamp(9px,1.55cqw,16px)/1 monospace;pointer-events:none}
+#phone-list-header.active{display:flex}
+#phone-chats-list{position:absolute;z-index:5;left:34.77%;right:34.77%;top:21.01%;bottom:16.32%;display:none;flex-direction:column;gap:clamp(4px,1cqw,8px);padding:4% 4%;background:#111526;overflow-y:auto;scrollbar-width:none}
+#phone-chats-list.active{display:flex}
+#phone-chats-list::-webkit-scrollbar{display:none}
+.chat-item{width:100%;text-align:left;border:1px solid #353e63;border-radius:8px;background:#1b213b;color:#f3f5ff;padding:clamp(5px,1.1cqw,10px);cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;gap:3px;font-family:monospace}
+.chat-item:hover,.chat-item:focus-visible{background:#252d50;border-color:#5f72a8;outline:none}
+.chat-item-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.chat-item-name{font:700 clamp(8px,1.25cqw,13px)/1.2 monospace;color:#fff0d1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-item-time{font:clamp(7px,1.05cqw,11px)/1 monospace;color:#9ea9d1;flex:none}
+.chat-item-preview{font:clamp(7px,1.08cqw,11px)/1.25 monospace;color:#b8c3e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chats-empty{margin-top:auto;text-align:center;color:#7f8ab5;font:clamp(7px,1.05cqw,11px)/1.35 monospace;padding:8px 4px}
 #phone-chat-area{position:absolute;left:34.77%;right:34.77%;top:21.01%;bottom:16.32%;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:3% 3.5% 4%;gap:clamp(4px,1.1cqw,9px);scrollbar-width:none;pointer-events:none}
+#phone-chat-area.hidden{display:none}
 #phone-chat-area::-webkit-scrollbar{display:none}
 .msg{max-width:86%;padding:0.45em 0.65em 0.35em;border-radius:10px;font:clamp(9px,1.38cqw,14px)/1.32 monospace;color:#f3f5ff;overflow-wrap:anywhere;word-break:break-word;box-shadow:0 2px 6px #0006;animation:msg-pop .22s ease-out both;flex:none}
 .msg:first-child{margin-top:auto}
@@ -42,8 +58,15 @@ button{font:inherit}
 .msg-time{display:block;text-align:right;font-size:.74em;line-height:1;margin-top:3px;color:#b8c3e8;opacity:.88}
 .msg.out .msg-time{color:#d3e3ff}
 @keyframes msg-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
-#phone-hint{position:absolute;right:2.5%;bottom:3%;color:#ffe3ad;font:bold clamp(9px,1.1cqw,12px) monospace;text-shadow:1px 2px #11162a;pointer-events:none;white-space:nowrap;opacity:.92}
-#phone-clock{position:absolute;left:35.84%;top:5.73%;width:7.4%;height:3.65%;background:#161930;color:#cdd2ed;font:700 clamp(8px,1.55cqw,16px)/1 monospace;display:flex;align-items:center;justify-content:flex-start;padding-left:0.55%;letter-spacing:.02em;pointer-events:none;user-select:none}
+#phone-hint{position:absolute;right:2.5%;bottom:3%;color:#ffe3ad;font:bold clamp(8px,1.05cqw,12px) monospace;text-shadow:1px 2px #11162a;pointer-events:none;white-space:nowrap;opacity:.92}
+#phone-clock{position:absolute;left:35.84%;top:5.73%;width:7.4%;height:3.65%;background:#161930;color:#cdd2ed;font:700 clamp(7px,1.55cqw,16px)/1 monospace;display:flex;align-items:center;justify-content:flex-start;padding-left:0.55%;letter-spacing:.02em;pointer-events:none;user-select:none}
+#phone-close-btn{position:fixed;top:12px;left:12px;z-index:45;display:none;border:1px solid #d8b77e;background:#29243a;color:#fff0d1;padding:8px 14px;border-radius:4px;font:bold 12px monospace;box-shadow:0 3px 0 #100f1c;cursor:pointer;touch-action:manipulation}
+#phone-close-btn.active{display:inline-flex;align-items:center;gap:6px}
+#phone-toggle-btn{position:fixed;top:12px;right:12px;z-index:25;display:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:2px solid #8f9bc7;border-radius:10px;background:#1a1e33f2;color:#e6ebff;box-shadow:0 3px 0 #0e101f,0 6px 18px #0008;cursor:pointer;touch-action:manipulation;transition:transform .12s,border-color .15s}
+#phone-toggle-btn.visible{display:flex}
+#phone-toggle-btn:hover,#phone-toggle-btn:focus-visible{border-color:#ffe2a7;outline:none}
+#phone-toggle-btn:active{transform:translateY(2px)}
+#phone-toggle-btn svg{width:22px;height:22px;display:block}
 #dialogue-frame{position:absolute;z-index:4;left:2%;right:2%;bottom:2%;height:36%;background:url("dialogue-frame(1).png") center/100% 100% no-repeat;display:flex;align-items:stretch;padding:0;cursor:pointer;touch-action:manipulation}
 #dialogue-content{position:absolute;left:9%;right:9%;top:24%;bottom:24%;width:auto;height:auto;overflow:auto;padding:0;text-align:left;scrollbar-width:none}#dialogue-content::-webkit-scrollbar{display:none}
 #speaker-plate{display:none;position:absolute;z-index:5;left:5%;top:-13%;width:min(245px,35%);height:31%;background:url("nameplate(1)-1.png") center/100% 100% no-repeat;align-items:center;justify-content:center;padding:0 8% 0 13%;font:bold clamp(12px,1.8vw,18px) monospace;color:#fff0d1;text-shadow:1px 2px #28172b}
@@ -82,6 +105,8 @@ h1{font:700 clamp(25px,5vw,44px)/1.12 Georgia,serif;letter-spacing:2px;color:#ff
  #dialogue-text{font-size:clamp(11px,2.8vw,13px);line-height:1.35}
  #speaker-plate{left:4%;top:-12%;width:42%;height:27%;font-size:12px}
  #continue-hint{right:8%;bottom:7%;font-size:9px}
+ #phone-frame{width:100%;height:auto;max-height:100%;aspect-ratio:16/9}
+ #phone-hint{font-size:9px;right:3%;bottom:3%}
 }
 @media(max-width:600px){
  #village-screen{padding:15px 8px 25px}
@@ -137,12 +162,23 @@ h1{font:700 clamp(25px,5vw,44px)/1.12 Georgia,serif;letter-spacing:2px;color:#ff
       <div id="phone-frame">
         <img id="phone-img" src="phone.png" alt="Переписка с #ЛюблюУбьюМамуАни">
         <div id="phone-clock" aria-hidden="true">21:30</div>
+        <button id="phone-back-btn" type="button" aria-label="Назад"></button>
+        <div id="phone-list-header">Чаты</div>
+        <div id="phone-chats-list" aria-label="Список переписок"></div>
         <div id="phone-chat-area" aria-live="polite"></div>
         <div id="phone-hint">▼ Нажмите, чтобы продолжить</div>
       </div>
     </div>
   </div>
 </section>
+<button id="phone-close-btn" type="button">← Закрыть</button>
+<button id="phone-toggle-btn" type="button" aria-label="Открыть телефон" title="Телефон">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+    <line x1="10.5" y1="5" x2="13.5" y2="5"></line>
+    <circle cx="12" cy="18" r="0.9" fill="currentColor" stroke="none"></circle>
+  </svg>
+</button>
 
 <section id="village-screen">
 <main class="shell">
@@ -183,7 +219,13 @@ const dialogueContent=document.getElementById('dialogue-content');
 const introSnow=document.getElementById('intro-snow');
 const phoneOverlay=document.getElementById('phone-overlay');
 const phoneChatArea=document.getElementById('phone-chat-area');
+const phoneChatsList=document.getElementById('phone-chats-list');
+const phoneListHeader=document.getElementById('phone-list-header');
+const phoneBackBtn=document.getElementById('phone-back-btn');
+const phoneHint=document.getElementById('phone-hint');
 const phoneClock=document.getElementById('phone-clock');
+const phoneCloseBtn=document.getElementById('phone-close-btn');
+const phoneToggleBtn=document.getElementById('phone-toggle-btn');
 const continueHint=document.getElementById('continue-hint');
 
 const introPages=[
@@ -208,8 +250,14 @@ const phoneMessages=[
  {from:'in',time:'22:12',text:'кто здесь'},
  {from:'out',time:'22:13',text:'Ща я подойду к этому кафе божечки'}
 ];
+const phoneChats=[
+ {id:'krasnyi',name:'#ЛюблюУбьюМамуАни',messages:phoneMessages}
+];
 let pageIndex=0;
 let phoneActive=false;
+let phoneStandalone=false;
+let phoneView='chat';
+let activeChatId='krasnyi';
 let phoneMsgIndex=0;
 let typingTimer=null;
 let isTyping=false;
@@ -265,24 +313,108 @@ function appendPhoneMessage(msg){
  phoneClock.textContent=msg.time;
  requestAnimationFrame(()=>{phoneChatArea.scrollTop=phoneChatArea.scrollHeight;});
 }
+function renderChatMessages(count){
+ phoneChatArea.innerHTML='';
+ const chat=phoneChats.find(c=>c.id===activeChatId)||phoneChats[0];
+ const shown=Math.max(1,Math.min(count,chat.messages.length));
+ for(let i=0;i<shown;i++){
+  appendPhoneMessage(chat.messages[i]);
+ }
+}
+function renderChatsList(){
+ phoneChatsList.innerHTML='';
+ phoneChats.forEach(chat=>{
+  const shownCount=phoneStandalone?chat.messages.length:Math.max(1,phoneMsgIndex);
+  const lastMsg=chat.messages[Math.min(shownCount,chat.messages.length)-1];
+  const item=document.createElement('button');
+  item.type='button';
+  item.className='chat-item';
+  item.innerHTML='<div class="chat-item-top"><span class="chat-item-name"></span><span class="chat-item-time"></span></div><span class="chat-item-preview"></span>';
+  item.querySelector('.chat-item-name').textContent=chat.name;
+  item.querySelector('.chat-item-time').textContent=lastMsg?lastMsg.time:'';
+  item.querySelector('.chat-item-preview').textContent=lastMsg?lastMsg.text:'';
+  item.addEventListener('click',e=>{
+   e.stopPropagation();
+   activeChatId=chat.id;
+   setPhoneView('chat');
+  });
+  phoneChatsList.appendChild(item);
+ });
+ const emptyNote=document.createElement('div');
+ emptyNote.className='chats-empty';
+ emptyNote.textContent='Другие переписки появятся позже';
+ phoneChatsList.appendChild(emptyNote);
+}
+function setPhoneView(view){
+ phoneView=view;
+ const isList=view==='list';
+ phoneChatsList.classList.toggle('active',isList);
+ phoneListHeader.classList.toggle('active',isList);
+ phoneChatArea.classList.toggle('hidden',isList);
+ phoneHint.style.display=(isList||phoneStandalone)?'none':'block';
+ if(isList){
+  renderChatsList();
+ }else if(phoneStandalone){
+  const chat=phoneChats.find(c=>c.id===activeChatId)||phoneChats[0];
+  renderChatMessages(chat.messages.length);
+ }else{
+  requestAnimationFrame(()=>{phoneChatArea.scrollTop=phoneChatArea.scrollHeight;});
+ }
+}
 function openPhone(){
  stopTyping();
+ phoneStandalone=false;
  phoneActive=true;
  phoneMsgIndex=0;
+ activeChatId='krasnyi';
  phoneChatArea.innerHTML='';
  introSnow.classList.remove('active');
+ phoneOverlay.classList.remove('standalone');
+ phoneCloseBtn.classList.remove('active');
  phoneOverlay.classList.add('active');
+ setPhoneView('chat');
  appendPhoneMessage(phoneMessages[phoneMsgIndex++]);
+ phoneOverlay.focus({preventScroll:true});
+}
+function openPhoneStandalone(){
+ if(phoneActive)return;
+ phoneStandalone=true;
+ phoneActive=true;
+ activeChatId='krasnyi';
+ document.body.appendChild(phoneOverlay);
+ phoneOverlay.classList.add('standalone','active');
+ phoneCloseBtn.classList.add('active');
+ setPhoneView('chat');
  phoneOverlay.focus({preventScroll:true});
 }
 function closePhone(){
  phoneActive=false;
- phoneMsgIndex=0;
- phoneOverlay.classList.remove('active');
- phoneChatArea.innerHTML='';
+ phoneOverlay.classList.remove('active','standalone');
+ phoneCloseBtn.classList.remove('active');
+ phoneChatsList.classList.remove('active');
+ phoneListHeader.classList.remove('active');
+ phoneChatArea.classList.remove('hidden');
+ const introStage=document.getElementById('intro-stage');
+ if(phoneOverlay.parentElement!==introStage){
+  introStage.appendChild(phoneOverlay);
+ }
+ if(!phoneStandalone){
+  phoneMsgIndex=0;
+  phoneChatArea.innerHTML='';
+ }
+ phoneStandalone=false;
+}
+function handlePhoneBack(e){
+ e.stopPropagation();
+ if(!phoneActive)return;
+ if(phoneView==='chat'){
+  setPhoneView('list');
+ }else if(phoneStandalone){
+  closePhone();
+ }
 }
 function advancePhone(){
- if(!phoneActive)return;
+ if(!phoneActive||phoneView!=='chat'||phoneStandalone)return;
  if(phoneMsgIndex<phoneMessages.length){
   appendPhoneMessage(phoneMessages[phoneMsgIndex++]);
  }else{
@@ -291,6 +423,7 @@ function advancePhone(){
   introScreen.style.display='none';
   villageScreen.style.display='block';
   villageScreen.classList.add('visible');
+  phoneToggleBtn.classList.add('visible');
   window.scrollTo(0,0);
  }
 }
@@ -313,6 +446,7 @@ function showPage(){
 }
 function startIntro(){
  closePhone();
+ phoneToggleBtn.classList.remove('visible');
  titleScreen.style.display='none';
  villageScreen.classList.remove('visible');
  villageScreen.style.display='none';
@@ -334,6 +468,7 @@ function advanceIntro(){
 function backToTitle(){
  stopTyping();
  closePhone();
+ phoneToggleBtn.classList.remove('visible');
  introSnow.classList.remove('active');
  introScreen.classList.remove('visible');
  introScreen.style.display='none';
@@ -346,6 +481,9 @@ document.getElementById('title-play').addEventListener('click',startIntro);
 document.getElementById('back-button').addEventListener('click',backToTitle);
 dialogueFrame.addEventListener('click',advanceIntro);
 dialogueFrame.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();advanceIntro();}});
+phoneBackBtn.addEventListener('click',handlePhoneBack);
+phoneCloseBtn.addEventListener('click',closePhone);
+phoneToggleBtn.addEventListener('click',openPhoneStandalone);
 phoneOverlay.addEventListener('click',advancePhone);
 phoneOverlay.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();advancePhone();}});
 
