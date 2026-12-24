@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17182d">
+<title>The Spirit of Christmas</title>
+<style>
+:root{--cream:#fff2d8;--gold:#ffdf9a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#15182b;color:var(--cream);font-family:Georgia,serif}
+button{font:inherit}
+#title-screen{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111831}
+#title-backdrop{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.04)}
+#title-composition{position:relative;z-index:1;width:min(100vw,177.78vh);aspect-ratio:16/9;flex:none;overflow:hidden}
+#title-art{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#title-play{position:absolute;z-index:3;left:50%;top:73%;transform:translate(-50%,-50%);width:28%;height:16%;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation}
+#title-play:focus-visible{outline:3px dashed white;outline-offset:5px}
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.flake{position:absolute;top:-12px;color:#fff;text-shadow:0 0 5px white;animation:fall linear infinite;opacity:.8}
+@keyframes fall{to{transform:translate(18px,110vh)}}
+#intro-screen{display:none;min-height:100svh;padding:12px;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:radial-gradient(ellipse at center,#34334b,#15182b 80%);position:relative}
+#intro-screen.visible{display:flex}
+#back-button{align-self:flex-start;z-index:7;border:1px solid #d8b77e;background:#29243a;color:#fff0d1;padding:9px 15px;border-radius:4px;font:bold 13px monospace;box-shadow:0 3px 0 #100f1c;cursor:pointer;touch-action:manipulation}
+#intro-stage{position:relative;width:min(1100px,100%);height:min(70svh,620px);min-height:340px;aspect-ratio:16/9;background:#171a2b;overflow:hidden;border:3px solid #c9a878;box-shadow:0 0 0 3px #211b31,0 12px 34px #0009}
+#stage-background{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#171a2b;image-rendering:pixelated}
+#vanya{position:absolute;z-index:2;right:5%;bottom:22%;height:76%;max-width:48%;object-fit:contain;object-position:bottom;image-rendering:pixelated;display:none;filter:drop-shadow(0 2px 3px #0008)}
+#intro-snow{z-index:3;display:none}
+#intro-snow.active{display:block}
+#phone-overlay{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:#0e1222;cursor:pointer;touch-action:manipulation;overflow:hidden}
+#phone-overlay.active{display:flex}
+#phone-overlay.standalone{position:fixed;z-index:40;background:rgba(10,13,26,.92);padding:12px}
+#phone-overlay:focus-visible{outline:3px dashed #ffe3ad;outline-offset:-4px}
+#phone-frame{position:relative;height:100%;width:auto;max-width:100%;max-height:100%;aspect-ratio:16/9;flex:none;overflow:hidden;container-type:inline-size;background:#0e1222}
+#phone-img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;user-select:none;-webkit-user-drag:none}
+#phone-back-btn{position:absolute;z-index:6;left:34.9%;top:11.5%;width:4.2%;height:8.5%;border:0;border-radius:6px;background:transparent;cursor:pointer;touch-action:manipulation;padding:0}
+#phone-back-btn:hover,#phone-back-btn:focus-visible{background:rgba(255,255,255,.12);outline:none}
+#phone-list-header{position:absolute;z-index:5;left:38.8%;right:34.77%;top:10.76%;height:10.25%;display:none;align-items:center;padding-left:1.2%;background:#171a31;color:#f3f5ff;font:700 clamp(9px,1.55cqw,16px)/1 monospace;pointer-events:none}
+#phone-list-header.active{display:flex}
+#phone-chat-header{position:absolute;z-index:5;left:39.3%;right:37.5%;top:11.2%;height:9.2%;display:flex;align-items:center;padding-left:1%;background:#171a31;color:#f3f5ff;font:700 clamp(8px,1.28cqw,14px)/1.1 monospace;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#phone-chat-header.hidden{display:none}
+#phone-chats-list{position:absolute;z-index:5;left:34.77%;right:34.77%;top:21.01%;bottom:16.32%;display:none;flex-direction:column;gap:clamp(4px,1cqw,8px);padding:4% 4%;background:#111526;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#4b5682 transparent}
+#phone-chats-list.active{display:flex}
+#phone-chats-list::-webkit-scrollbar{width:4px}
+#phone-chats-list::-webkit-scrollbar-thumb{background:#4b5682;border-radius:4px}
+#phone-chats-list::-webkit-scrollbar-track{background:transparent}
+.chat-item{width:100%;text-align:left;border:1px solid #353e63;border-radius:8px;background:#1b213b;color:#f3f5ff;padding:clamp(5px,1.1cqw,10px);cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;gap:3px;font-family:monospace}
+.chat-item:hover,.chat-item:focus-visible{background:#252d50;border-color:#5f72a8;outline:none}
+.chat-item-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.chat-item-name{font:700 clamp(8px,1.25cqw,13px)/1.2 monospace;color:#fff0d1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-item-time{font:clamp(7px,1.05cqw,11px)/1 monospace;color:#9ea9d1;flex:none}
+.chat-item-preview{font:clamp(7px,1.08cqw,11px)/1.25 monospace;color:#b8c3e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chats-empty{margin-top:auto;text-align:center;color:#7f8ab5;font:clamp(7px,1.05cqw,11px)/1.35 monospace;padding:8px 4px}
+#phone-chat-area{position:absolute;z-index:4;left:34.77%;right:34.77%;top:21.01%;bottom:16.32%;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:3% 3.5% 4%;gap:clamp(4px,1.1cqw,9px);pointer-events:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#4b5682 transparent;cursor:pointer}
+#phone-chat-area.hidden{display:none}
+#phone-chat-area::-webkit-scrollbar{width:4px}
+#phone-chat-area::-webkit-scrollbar-thumb{background:#4b5682;border-radius:4px}
+#phone-chat-area::-webkit-scrollbar-track{background:transparent}
+.msg{max-width:86%;padding:0.45em 0.65em 0.35em;border-radius:10px;font:clamp(9px,1.38cqw,14px)/1.32 monospace;color:#f3f5ff;overflow-wrap:anywhere;word-break:break-word;box-shadow:0 2px 6px #0006;animation:msg-pop .22s ease-out both;flex:none}
+.msg.no-anim{animation:none}
+.msg:first-child{margin-top:auto}
+.msg.in{align-self:flex-start;background:#2a3052;border:1px solid #414975;border-bottom-left-radius:3px}
+.msg.out{align-self:flex-end;background:#3c588f;border:1px solid #5e7eb8;border-bottom-right-radius:3px}
+.msg-text{white-space:pre-wrap}
+.msg-time{display:block;text-align:right;font-size:.74em;line-height:1;margin-top:3px;color:#b8c3e8;opacity:.88}
+.msg.out .msg-time{color:#d3e3ff}
+.tx-badge{align-self:center;background:#1f6f43;border:1px solid #48c77e;color:#eafff2;border-radius:999px;padding:0.28em 0.8em;font:700 clamp(8px,1.2cqw,12px)/1.2 monospace;box-shadow:0 2px 6px #0005;flex:none;margin:2px 0}
+.call-badge{align-self:center;display:inline-flex;align-items:center;gap:0.35em;background:#7c2430;border:1px solid #e05a6b;color:#ffe9ec;border-radius:999px;padding:0.28em 0.78em;font:700 clamp(8px,1.15cqw,11.5px)/1.2 monospace;box-shadow:0 2px 6px #0005;flex:none;margin:2px 0}
+.call-badge-icon{width:1em;height:1em;flex:none;display:inline-block}
+@keyframes msg-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+#phone-hint{position:absolute;right:2.5%;bottom:3%;color:#ffe3ad;font:bold clamp(8px,1.05cqw,12px) monospace;text-shadow:1px 2px #11162a;pointer-events:none;white-space:nowrap;opacity:.92}
+#phone-clock{position:absolute;left:35.84%;top:5.73%;width:7.4%;height:3.65%;background:#161930;color:#cdd2ed;font:700 clamp(7px,1.55cqw,16px)/1 monospace;display:flex;align-items:center;justify-content:flex-start;padding-left:0.55%;letter-spacing:.02em;pointer-events:none;user-select:none}
+#phone-close-btn{position:fixed;top:12px;left:12px;z-index:45;display:none;border:1px solid #d8b77e;background:#29243a;color:#fff0d1;padding:8px 14px;border-radius:4px;font:bold 12px monospace;box-shadow:0 3px 0 #100f1c;cursor:pointer;touch-action:manipulation}
+#phone-close-btn.active{display:inline-flex;align-items:center;gap:6px}
+#phone-toggle-btn{position:fixed;top:12px;right:12px;z-index:25;display:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:2px solid #8f9bc7;border-radius:10px;background:#1a1e33f2;color:#e6ebff;box-shadow:0 3px 0 #0e101f,0 6px 18px #0008;cursor:pointer;touch-action:manipulation;transition:transform .12s,border-color .15s}
+#phone-toggle-btn.visible{display:flex}
+#phone-toggle-btn:hover,#phone-toggle-btn:focus-visible{border-color:#ffe2a7;outline:none}
+#phone-toggle-btn:active{transform:translateY(2px)}
+#phone-toggle-btn svg{width:22px;height:22px;display:block}
+#dialogue-frame{position:absolute;z-index:4;left:2%;right:2%;bottom:2%;height:36%;background:url("dialogue-frame(1).png") center/100% 100% no-repeat;display:flex;align-items:stretch;padding:0;cursor:pointer;touch-action:manipulation}
+#dialogue-content{position:absolute;left:9%;right:9%;top:24%;bottom:24%;width:auto;height:auto;overflow:auto;padding:0;text-align:left;scrollbar-width:none}#dialogue-content::-webkit-scrollbar{display:none}
+#speaker-plate{display:none;position:absolute;z-index:5;left:5%;top:-13%;width:min(245px,35%);height:31%;background:url("nameplate(1)-1.png") center/100% 100% no-repeat;align-items:center;justify-content:center;padding:0 8% 0 13%;font:bold clamp(12px,1.8vw,18px) monospace;color:#fff0d1;text-shadow:1px 2px #28172b}
+#dialogue-text{margin:0;color:#fff4df;font:clamp(12px,1.45vw,16px)/1.38 monospace;text-shadow:1px 1px #302337;white-space:pre-wrap;overflow-wrap:anywhere}
+#dialogue-text.narration{color:#d6d0d1;font-style:italic}
+#continue-hint{position:absolute;right:8%;bottom:7%;z-index:6;color:#ffe3ad;font:bold clamp(9px,1.05vw,11px) monospace;text-shadow:1px 2px #29182c;pointer-events:none;white-space:nowrap}
+#village-screen{display:none;min-height:100vh;padding:22px 12px 34px;background:radial-gradient(ellipse at 50% 0%,#45405e 0,#25283f 48%,#151a2c 100%)}
+#village-screen.visible{display:block}
+.shell{width:min(1120px,100%);margin:auto;text-align:center}
+.kicker{font:11px/1.5 monospace;letter-spacing:3px;color:#d5c5e7;margin:2px 0 8px}
+h1{font:700 clamp(25px,5vw,44px)/1.12 Georgia,serif;letter-spacing:2px;color:#ffe5ad;text-shadow:2px 3px #76516a,4px 5px #11172a;margin:0}
+.subtitle{font:13px/1.6 monospace;color:#e5dced;margin:10px 0 17px}
+.hint{font:12px/1.5 monospace;color:#f5dba9;margin:0 0 10px}
+.frame{padding:7px;border:3px solid #e1bd83;background:#4b3b50;box-shadow:0 0 0 3px #201b31,0 12px 34px #0008;border-radius:4px}
+.scene{position:relative;width:100%;aspect-ratio:1672/941;overflow:hidden;background:#24243b;isolation:isolate}
+.map{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.hotspot{position:absolute;z-index:3;transform:translate(-50%,-50%);border:2px solid #ffe2a7;border-radius:5px;padding:7px 10px;background:#302842ef;color:#fff2d8;font:700 clamp(10px,1.35vw,14px)/1.2 monospace;text-shadow:1px 1px #25182c;box-shadow:0 3px 0 #76536b,0 0 13px #ffe0a455;cursor:pointer;touch-action:manipulation;white-space:nowrap;min-height:36px}
+.hotspot:active{transform:translate(-50%,-47%)}
+.hotspot:focus-visible{outline:3px dashed white;outline-offset:3px}
+.hotspot .emoji{margin-right:4px}
+.cafe{left:16%;top:20%;border-color:#ffd37a;box-shadow:0 3px 0 #8a5b44,0 0 18px #ffd37a88}
+.store{left:55%;top:21%}.home{left:82%;top:20%}.street{left:89%;top:46%}.lake{left:37%;top:87%}
+#map-snow{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.map-dialog{max-width:760px;margin:17px auto 0;padding:15px 18px;text-align:left;background:linear-gradient(135deg,#292b46,#20243b);border:2px solid #c69a70;box-shadow:0 0 0 3px #211b31}
+.map-dialog h2{font:700 17px/1.3 monospace;color:var(--gold);margin:0 0 7px}
+.map-dialog p{font:13px/1.65 monospace;color:#f2e9e4;margin:0}
+.note{font:11px/1.6 monospace;color:#c5b9d1;margin:13px 0 0}
+@media(max-width:600px) and (orientation:portrait){
+ #intro-screen{padding:8px;gap:8px}
+ #back-button{padding:8px 12px;font-size:12px}
+ #intro-stage{height:72svh;min-height:300px;width:100%;aspect-ratio:auto}
+ #stage-background{object-fit:contain}
+ #vanya{height:61%;max-width:58%;right:1%;bottom:27%}
+ #dialogue-frame{left:1%;right:1%;bottom:1%;height:38%}
+ #dialogue-content{left:9%;right:9%;top:25%;bottom:24%}
+ #dialogue-text{font-size:clamp(11px,2.8vw,13px);line-height:1.35}
+ #speaker-plate{left:4%;top:-12%;width:42%;height:27%;font-size:12px}
+ #continue-hint{right:8%;bottom:7%;font-size:9px}
+ #phone-frame{width:100%;height:auto;max-height:100%;aspect-ratio:16/9}
+ #phone-hint{font-size:9px;right:3%;bottom:3%}
+}
+@media(max-width:600px){
+ #village-screen{padding:15px 8px 25px}
+ .frame{padding:4px;border-width:2px}
+ .subtitle{font-size:11px}.hint{font-size:10px}
+ .hotspot{font-size:9px;padding:5px 6px;min-height:28px;border-width:1px}
+ .hotspot .emoji{margin-right:2px}
+ .map-dialog{padding:12px;margin-top:12px}
+ .map-dialog h2{font-size:14px}.map-dialog p{font-size:11px}
+ .cafe{left:18%}.street{left:87%}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #intro-screen{min-height:100svh;height:100svh;padding:8px 12px;gap:0;justify-content:center}
+ #back-button{position:absolute;left:12px;top:8px;padding:6px 10px;font-size:11px}
+ #intro-stage{width:min(1100px, calc((100svh - 22px) * 1.7778));height:min(calc(100svh - 22px), calc((100vw - 24px) / 1.7778));min-height:0;aspect-ratio:16/9}
+ #stage-background{object-fit:contain}
+ #vanya{height:82%;max-width:36%;right:4%;bottom:25%}
+ #dialogue-frame{left:2%;right:2%;bottom:2%;height:39%}
+ #dialogue-content{left:8%;right:8%;top:25%;bottom:24%}
+ #dialogue-text{font-size:clamp(10px,1.75vh,14px);line-height:1.3}
+ #speaker-plate{left:5%;top:-13%;width:min(220px,27%);height:30%;font-size:clamp(11px,1.8vh,15px)}
+ #continue-hint{right:8%;bottom:7%;font-size:clamp(9px,1.35vh,10px)}
+}
+@media(max-width:390px){.hotspot{font-size:8px;padding:4px 5px}.cafe{left:19%}.store{left:54%}.home{left:81%}.street{left:86%}.lake{left:38%}}
+#intro-stage #dialogue-frame{height:42%}
+#intro-stage #dialogue-content{top:32%;bottom:30%}
+#intro-stage #continue-hint{bottom:18%;right:10%}
+</style>
+</head>
+<body>
+<section id="title-screen" aria-label="The Spirit of Christmas">
+  <img id="title-backdrop" src="title-screen.png" alt="" aria-hidden="true">
+  <div id="title-composition">
+    <img id="title-art" src="title-screen.png" alt="The Spirit of Christmas">
+    <button id="title-play" type="button" aria-label="Play"></button>
+  </div>
+  <div class="snow" id="title-snow" aria-hidden="true"></div>
+</section>
+
+<section id="intro-screen" aria-label="Вступление">
+  <button id="back-button" type="button">← Назад</button>
+  <div id="intro-stage">
+    <img id="stage-background" src="bus.png" alt="">
+    <img id="vanya" src="vanya-1.png" alt="Ваня">
+    <div class="snow" id="intro-snow" aria-hidden="true"></div>
+    <div id="dialogue-frame" role="button" tabindex="0" aria-label="Нажмите, чтобы продолжить">
+      <div id="speaker-plate"><span id="speaker-name">Ваня</span></div>
+      <div id="dialogue-content"><p id="dialogue-text" class="narration"></p></div>
+      <div id="continue-hint">▼ Нажмите, чтобы продолжить</div>
+    </div>
+    <div id="phone-overlay" role="button" tabindex="0" aria-label="Нажмите, чтобы показать следующее сообщение">
+      <div id="phone-frame">
+        <img id="phone-img" src="phone.png" alt="Переписка с #ЛюблюУбьюМамуАни">
+        <div id="phone-clock" aria-hidden="true">21:30</div>
+        <button id="phone-back-btn" type="button" aria-label="Назад"></button>
+        <div id="phone-chat-header">#ЛюблюУбьюМамуАни</div>
+        <div id="phone-list-header">Чаты</div>
+        <div id="phone-chats-list" aria-label="Список переписок"></div>
+        <div id="phone-chat-area" aria-live="polite"></div>
+        <div id="phone-hint">▼ Нажмите, чтобы продолжить</div>
+      </div>
+    </div>
+  </div>
+</section>
+<button id="phone-close-btn" type="button">← Закрыть</button>
+<button id="phone-toggle-btn" type="button" aria-label="Открыть телефон" title="Телефон">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+    <line x1="10.5" y1="5" x2="13.5" y2="5"></line>
+    <circle cx="12" cy="18" r="0.9" fill="currentColor" stroke="none"></circle>
+  </svg>
+</button>
+
+<section id="village-screen">
+<main class="shell">
+  <div class="kicker">A SMALL CHRISTMAS ADVENTURE</div>
+  <h1>A LITTLE WINTER VILLAGE</h1>
+  <p class="subtitle">A tiny place full of warm lights, snow and little surprises.</p>
+  <p class="hint">✦ Выбери дорожку и отправляйся исследовать деревушку ✦</p>
+  <div class="frame">
+    <div class="scene" id="scene" aria-label="Главная площадь заснеженной деревушки">
+      <img class="map" src="plaza.png" alt="Заснеженная новогодняя площадь с большой ёлкой и уютными домиками">
+      <button class="hotspot cafe" data-place="cafe"><span class="emoji">☕</span>Кафе</button>
+      <button class="hotspot store" data-place="store"><span class="emoji">🛍️</span>Магазин</button>
+      <button class="hotspot home" data-place="home"><span class="emoji">🏠</span>Дом</button>
+      <button class="hotspot street" data-place="street"><span class="emoji">🌙</span>Тихая улица</button>
+      <button class="hotspot lake" data-place="lake"><span class="emoji">❄️</span>Озеро</button>
+      <div class="snow" id="map-snow" aria-hidden="true"></div>
+    </div>
+  </div>
+  <section class="map-dialog" aria-live="polite">
+    <h2 id="dialog-title">Добро пожаловать на площадь!</h2>
+    <p id="dialog-text">В канун Нового года вся деревушка сияет огнями. Снег тихо укрывает крыши, а большая ёлка освещает площадь. Выбери одно из направлений — впереди много маленьких историй.</p>
+  </section>
+  <p class="note">Нажми на значок локации на карте. Это пока первая тестовая версия площади.</p>
+</main>
+</section>
+
+<script>
+const titleScreen=document.getElementById('title-screen');
+const introScreen=document.getElementById('intro-screen');
+const villageScreen=document.getElementById('village-screen');
+const stageBackground=document.getElementById('stage-background');
+const vanya=document.getElementById('vanya');
+const dialogueText=document.getElementById('dialogue-text');
+const speakerPlate=document.getElementById('speaker-plate');
+const speakerName=document.getElementById('speaker-name');
+const dialogueFrame=document.getElementById('dialogue-frame');
+const dialogueContent=document.getElementById('dialogue-content');
+const introSnow=document.getElementById('intro-snow');
+const phoneOverlay=document.getElementById('phone-overlay');
+const phoneChatArea=document.getElementById('phone-chat-area');
+const phoneChatsList=document.getElementById('phone-chats-list');
+const phoneListHeader=document.getElementById('phone-list-header');
+const phoneChatHeader=document.getElementById('phone-chat-header');
+const vanyaPortraits={
+ normal:'vanya-1.png',
+ crybaby:'crybaby-vanya.png',
+ confused:'confused-vanya.png',
+ awkward:'vanya_awkward.png',
+ happyClosed:'vanya_happy_closed.png',
+ thinking:'vanya_thinking.png'
+};
+const redSprites={
+ neutral:'red-neutral.png',
+ talking:'red-talking.png',
+ irritated:'red-irritated.png'
+};
+const phoneBackBtn=document.getElementById('phone-back-btn');
+const phoneHint=document.getElementById('phone-hint');
+const phoneClock=document.getElementById('phone-clock');
+const phoneCloseBtn=document.getElementById('phone-close-btn');
+const phoneToggleBtn=document.getElementById('phone-toggle-btn');
+const continueHint=document.getElementById('continue-hint');
+
+const introPages=[
+ {scene:'bus',type:'narration',text:"Шум автобуса был привычным сопровождением в моём пути. Мало места, «блаженный» запах мандаринов, чьей-то покупной ёлки и пота от духоты переполненного транспорта."},
+ {scene:'bus',type:'narration',text:"Я держался за поручни, ведь почему-то проявил глупую вежливость и уступил женщине место, отчего сейчас мучаюсь с затёкшей поднятой рукой, но с чувством справедливости, которое покидало меня уже на сороковой минуте поездки."},
+ {scene:'bus',type:'narration',text:"Тяжело, когда твои друзья живут так далеко, едва ли мы могли свидеться все вместе, это было очень редко, и то не особо надолго, но сегодня особенный день."},
+ {scene:'bus',type:'narration',text:"Преддверие Нового года."},
+ {scene:'bus',type:'narration',text:"Впервые мы проведём такой праздник вместе, я очень ждал этот день, готовился к нему (в основном морально), а также уверял тревожную мать, что меня не продадут на органы на первой же остановке."},
+ {scene:'bus-stop',type:'narration',text:"Наконец зашумели тормоза автобуса. Куча вялых тел повалилась вон из автобуса, а некоторые наглые идиоты на остановке всё ещё не запомнили, что сначала выходят, а потом заходят."},
+ {scene:'bus-stop',type:'narration',text:"Протолкнувшись мимо кучи людей, я вырвался на холодный воздух. Ветер обдувал моё лицо и шею, ведь, похоже, мой глуповатый мозг решил, что красота не по погоде ценнее здоровья."},
+ {scene:'bus-stop',type:'speech',speaker:'Ваня',portrait:'vanya-1.png',text:'"Брр... холодно... может, всё-таки стоило брать шапку..."'},
+ {scene:'bus-stop',type:'narration',text:"Хотя портить свою причёску перед праздником мне бы не хотелось."},
+ {scene:'bus-stop',type:'narration',text:"В кармане завибрировал телефон, я, быстро достав его, посмотрел на экран: два пропущенных от Красного."},
+ {scene:'bus-stop',type:'narration',text:"Всё же связь в дороге была не лучшей, даже в роблокс не поиграть, тск."},
+ {scene:'bus-stop',type:'narration',text:"Открыв чат с ним, я просмотрел входящие сообщения."}
+];
+const phoneMessages=[
+ {from:'in',time:'21:30',text:'ало я тебе два раза звоню ты че умер?'},
+ {from:'in',time:'21:45',text:'моя жопа отмерзла тебя на остановке ждать, я в кафе сижу тут вай фай бесплатный, нифтяк'},
+ {from:'out',time:'22:10',text:'Да я только приехал нахуи, в дороге связь параша епучая'},
+ {from:'in',time:'22:12',text:'на хуи пишется слитно'},
+ {from:'in',time:'22:12',text:'кто здесь'},
+ {from:'out',time:'22:13',text:'Ща я подойду к этому кафе божечки'}
+];
+const egorMessages=[
+ {type:'badge',text:'[+20$]',time:'6:30'},
+ {from:'in',time:'4:30',text:'Это на дорогу,'},
+ {from:'out',time:'5:45',text:'Как ты поняла что я нищета'},
+ {from:'in',time:'5:50',text:'По новому скину в роблоксе'},
+ {from:'out',time:'5:56',text:'🥹🫶🏻'},
+ {from:'in',time:'6:30',text:'🧕🏻🧕🏻🧕🏻'}
+];
+const solnceMessages=[
+ {from:'out',time:'18:45',text:'Солнце ты чё опять из кастрюли не вылезаешь?'},
+ {from:'out',time:'19:23',text:'Ау житель махачкалы, ты доехала вообще?'},
+ {from:'in',time:'21:20',text:'А чо где когда'},
+ {from:'in',time:'21:20',text:'Я доехала заебися, мне Анька деньги скинула'},
+ {from:'in',time:'21:40',text:'Ваня купи мандарин я кушать хочу'},
+ {from:'out',time:'22:09',text:'Денег нет.'},
+ {from:'in',time:'22:10',text:'не пизди я знаю Аня тебе деньги кидала'},
+ {from:'out',time:'22:10',text:'Бляяя ладно'}
+];
+const mentolnyaMessages=[
+ {type:'call',text:'Отклонённый вызов',time:'19:00'},
+ {from:'out',time:'19:10',text:'Ментольня ты доехала?'},
+ {from:'out',time:'19:11',text:'Ментольня?'},
+ {from:'out',time:'19:15',text:'Еще один житель Махачкалы...'}
+];
+const phoneChats=[
+ {id:'krasnyi',name:'#ЛюблюУбьюМамуАни',messages:phoneMessages,interactive:true},
+ {id:'egor',name:'#ЕгорТравмаПисюна🧕🏻',messages:egorMessages,readOnly:true,preserveClock:'22:13'},
+ {id:'solnce',name:'#СолнцеИзВращенец',messages:solnceMessages,readOnly:true,preserveClock:'22:13'},
+ {id:'mentolnya',name:'#МентольняОчнись',messages:mentolnyaMessages,readOnly:true,preserveClock:'22:13'}
+];
+let pageIndex=0;
+let phoneActive=false;
+let phoneStandalone=false;
+let phoneCompleted=false;
+let phoneView='chat';
+let activeChatId='krasnyi';
+let phoneMsgIndex=0;
+let typingTimer=null;
+let isTyping=false;
+let currentFullText='';
+let charIndex=0;
+
+function stopTyping(){
+ if(typingTimer!==null){clearTimeout(typingTimer);typingTimer=null;}
+ isTyping=false;
+}
+function finishTyping(){
+ stopTyping();
+ dialogueText.textContent=currentFullText;
+ continueHint.style.visibility='visible';
+}
+function typeNextChar(){
+ if(charIndex>=currentFullText.length){
+  finishTyping();
+  return;
+ }
+ const ch=currentFullText[charIndex++];
+ dialogueText.textContent+=ch;
+ if(dialogueContent.scrollHeight>dialogueContent.clientHeight){
+  dialogueContent.scrollTop=dialogueContent.scrollHeight;
+ }
+ let delay=24;
+ if(ch==='.'||ch==='!'||ch==='?'||ch==='…')delay=140;
+ else if(ch===','||ch===';'||ch===':')delay=70;
+ typingTimer=setTimeout(typeNextChar,delay);
+}
+function startTyping(text){
+ stopTyping();
+ currentFullText=text;
+ charIndex=0;
+ dialogueText.textContent='';
+ dialogueContent.scrollTop=0;
+ continueHint.style.visibility='hidden';
+ isTyping=true;
+ typingTimer=setTimeout(typeNextChar,16);
+}
+function appendPhoneMessage(msg,animate=true){
+ const activeChat=phoneChats.find(c=>c.id===activeChatId)||phoneChats[0];
+ if(msg.type==='badge'){
+  const badge=document.createElement('div');
+  badge.className='tx-badge'+(animate?'':' no-anim');
+  badge.textContent=msg.text;
+  phoneChatArea.appendChild(badge);
+  if(!activeChat.preserveClock&&msg.time)phoneClock.textContent=msg.time;
+  requestAnimationFrame(()=>{phoneChatArea.scrollTop=phoneChatArea.scrollHeight;});
+  return;
+ }
+ if(msg.type==='call'){
+  const badge=document.createElement('div');
+  badge.className='call-badge'+(animate?'':' no-anim');
+  badge.innerHTML='<svg class="call-badge-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 16.9l-3.2-2.7c-.4-.3-1-.3-1.4.1l-1.5 1.5c-1.8-.9-3.3-2.4-4.2-4.2l1.5-1.5c.4-.4.4-1 .1-1.4L10.5 5.5c-.4-.4-1-.5-1.5-.2L6.8 6.6c-.5.3-.8.9-.8 1.5 0 6.6 5.4 11.9 11.9 11.9.6 0 1.2-.3 1.5-.8l1.3-2.2c.3-.5.2-1.1-.2-1.5z"/></svg>';
+  const label=document.createElement('span');
+  label.textContent=msg.time?(msg.text+' · '+msg.time):msg.text;
+  badge.appendChild(label);
+  phoneChatArea.appendChild(badge);
+  if(!activeChat.preserveClock&&msg.time)phoneClock.textContent=msg.time;
+  requestAnimationFrame(()=>{phoneChatArea.scrollTop=phoneChatArea.scrollHeight;});
+  return;
+ }
+ const bubble=document.createElement('div');
+ bubble.className='msg '+msg.from+(animate?'':' no-anim');
+ const textEl=document.createElement('span');
+ textEl.className='msg-text';
+ textEl.textContent=msg.text;
+ const timeEl=document.createElement('span');
+ timeEl.className='msg-time';
+ timeEl.textContent=msg.time;
+ bubble.appendChild(textEl);
+ bubble.appendChild(timeEl);
+ phoneChatArea.appendChild(bubble);
+ if(!activeChat.preserveClock)phoneClock.textContent=msg.time;
+ requestAnimationFrame(()=>{phoneChatArea.scrollTop=phoneChatArea.scrollHeight;});
+}
+function renderChatMessages(count,animate=false){
+ phoneChatArea.innerHTML='';
+ const chat=phoneChats.find(c=>c.id===activeChatId)||phoneChats[0];
+ const shown=Math.max(1,Math.min(count,chat.messages.length));
+ for(let i=0;i<shown;i++){
+  appendPhoneMessage(chat.messages[i],animate);
+ }
+}
+function renderChatsList(){
+ phoneChatsList.innerHTML='';
+ phoneChats.forEach(chat=>{
+  const shownCount=(chat.readOnly||phoneStandalone||phoneCompleted)?chat.messages.length:Math.max(1,phoneMsgIndex);
+  const lastMsg=chat.messages[Math.min(shownCount,chat.messages.length)-1];
+  const item=document.createElement('button');
+  item.type='button';
+  item.className='chat-item';
+  item.innerHTML='<div class="chat-item-top"><span class="chat-item-name"></span><span class="chat-item-time"></span></div><span class="chat-item-preview"></span>';
+  item.querySelector('.chat-item-name').textContent=chat.name;
+  item.querySelector('.chat-item-time').textContent=lastMsg?lastMsg.time:'';
+  item.querySelector('.chat-item-preview').textContent=lastMsg?lastMsg.text:'';
+  item.addEventListener('click',e=>{
+   e.stopPropagation();
+   activeChatId=chat.id;
+   setPhoneView('chat');
+  });
+  phoneChatsList.appendChild(item);
+ });
+
+}
+function setPhoneView(view){
+ phoneView=view;
+ const isList=view==='list';
+ phoneChatsList.classList.toggle('active',isList);
+ phoneListHeader.classList.toggle('active',isList);
+ phoneChatArea.classList.toggle('hidden',isList);
+ const currentChat=phoneChats.find(c=>c.id===activeChatId)||phoneChats[0];
+ phoneChatHeader.classList.toggle('hidden',isList);
+ phoneChatHeader.textContent=currentChat.name;
+ phoneHint.style.display=(isList||phoneStandalone||currentChat.readOnly)?'none':'block';
+ if(isList){
+  renderChatsList();
+ }else{
+  const count=(currentChat.readOnly||phoneStandalone||phoneCompleted)?currentChat.messages.length:Math.max(1,phoneMsgIndex);
+  renderChatMessages(count,false);
+  if(currentChat.preserveClock)phoneClock.textContent=currentChat.preserveClock;
+ }
+}
+function openPhone(){
+ stopTyping();
+ phoneStandalone=false;
+ phoneCompleted=false;
+ phoneActive=true;
+ phoneMsgIndex=1;
+ activeChatId='krasnyi';
+ introSnow.classList.remove('active');
+ phoneOverlay.classList.remove('standalone');
+ phoneCloseBtn.classList.remove('active');
+ phoneOverlay.classList.add('active');
+ setPhoneView('chat');
+ phoneOverlay.focus({preventScroll:true});
+}
+function openPhoneStandalone(){
+ if(phoneActive)return;
+ phoneStandalone=true;
+ phoneActive=true;
+ activeChatId='krasnyi';
+ document.body.appendChild(phoneOverlay);
+ phoneOverlay.classList.add('standalone','active');
+ phoneCloseBtn.classList.add('active');
+ setPhoneView('chat');
+ phoneOverlay.focus({preventScroll:true});
+}
+function closePhone(){
+ phoneActive=false;
+ phoneOverlay.classList.remove('active','standalone');
+ phoneCloseBtn.classList.remove('active');
+ phoneChatsList.classList.remove('active');
+ phoneListHeader.classList.remove('active');
+ phoneChatHeader.classList.add('hidden');
+ phoneChatArea.classList.remove('hidden');
+ const introStage=document.getElementById('intro-stage');
+ if(phoneOverlay.parentElement!==introStage){
+  introStage.appendChild(phoneOverlay);
+ }
+ if(!phoneStandalone&&!phoneCompleted){
+  phoneMsgIndex=0;
+  phoneChatArea.innerHTML='';
+ }
+ phoneStandalone=false;
+}
+function handlePhoneBack(e){
+ e.stopPropagation();
+ if(!phoneActive)return;
+ if(phoneView==='chat'){
+  setPhoneView('list');
+ }else if(phoneStandalone){
+  closePhone();
+ }
+}
+function advancePhone(){
+ if(!phoneActive||phoneView!=='chat'||phoneStandalone)return;
+ const currentChat=phoneChats.find(c=>c.id===activeChatId)||phoneChats[0];
+ if(currentChat.readOnly)return;
+ if(phoneMsgIndex<phoneMessages.length){
+  appendPhoneMessage(phoneMessages[phoneMsgIndex++],true);
+ }else{
+  phoneCompleted=true;
+  closePhone();
+  introScreen.classList.remove('visible');
+  introScreen.style.display='none';
+  villageScreen.style.display='block';
+  villageScreen.classList.add('visible');
+  phoneToggleBtn.classList.add('visible');
+  window.scrollTo(0,0);
+ }
+}
+function showPage(){
+ const page=introPages[pageIndex];
+ stageBackground.src=page.scene==='bus'?'bus.png':'bus-stop.png';
+ introSnow.classList.toggle('active',page.scene==='bus-stop');
+ if(page.type==='speech'){
+  vanya.src=vanyaPortraits[page.portrait]||page.portrait;
+  vanya.style.display='block';
+  speakerPlate.style.display='flex';
+  speakerName.textContent=page.speaker;
+  dialogueText.className='';
+ }else{
+  vanya.style.display='none';
+  speakerPlate.style.display='none';
+  dialogueText.className='narration';
+ }
+ startTyping(page.text);
+}
+function startIntro(){
+ phoneCompleted=false;
+ closePhone();
+ phoneToggleBtn.classList.remove('visible');
+ titleScreen.style.display='none';
+ villageScreen.classList.remove('visible');
+ villageScreen.style.display='none';
+ introScreen.style.display='flex';
+ introScreen.classList.add('visible');
+ pageIndex=0;
+ showPage();
+ window.scrollTo(0,0);
+}
+function advanceIntro(){
+ if(!introScreen.classList.contains('visible')||phoneActive)return;
+ if(isTyping){
+  finishTyping();
+  return;
+ }
+ if(pageIndex<introPages.length-1){pageIndex++;showPage();}
+ else{openPhone();}
+}
+function backToTitle(){
+ stopTyping();
+ phoneCompleted=false;
+ closePhone();
+ phoneToggleBtn.classList.remove('visible');
+ introSnow.classList.remove('active');
+ introScreen.classList.remove('visible');
+ introScreen.style.display='none';
+ villageScreen.classList.remove('visible');
+ villageScreen.style.display='none';
+ titleScreen.style.display='flex';
+ window.scrollTo(0,0);
+}
+document.getElementById('title-play').addEventListener('click',startIntro);
+document.getElementById('back-button').addEventListener('click',backToTitle);
+dialogueFrame.addEventListener('click',advanceIntro);
+dialogueFrame.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();advanceIntro();}});
+phoneBackBtn.addEventListener('click',handlePhoneBack);
+phoneCloseBtn.addEventListener('click',closePhone);
+phoneToggleBtn.addEventListener('click',openPhoneStandalone);
+phoneChatArea.addEventListener('click',e=>{
+ const currentChat=phoneChats.find(c=>c.id===activeChatId)||phoneChats[0];
+ if(currentChat.readOnly)e.stopPropagation();
+});
+phoneOverlay.addEventListener('click',advancePhone);
+phoneOverlay.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();advancePhone();}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&phoneActive){
+  e.preventDefault();
+  if(phoneStandalone)closePhone();
+  else if(phoneView==='list')setPhoneView('chat');
+ }
+});
+
+const places={
+ cafe:['☕ Кафе','Уютное кафе с тёплыми окнами и бесплатным вай-фаем. Именно здесь тебя ждёт Красный — с этого места начнутся первые задания!'],
+ store:['🛍️ Магазин','В этой стороне находится маленький магазинчик. Здесь скоро можно будет встретить одного из друзей и заглянуть за праздничными покупками.'],
+ home:['🏠 Дом','За этим направлением — уютный дом, где горят окна, украшена ёлочка и уже готовятся к празднику.'],
+ street:['🌙 Тихая улица','Тихая улочка ведёт мимо заснеженных домов и фонарей. Здесь особенно хорошо ощущается спокойствие зимней ночи.'],
+ lake:['❄️ Замёрзшее озеро','За площадью находится замёрзшее озеро. Скоро здесь появится отдельная зимняя локация со своим маленьким сюрпризом.']
+};
+document.querySelectorAll('.hotspot').forEach(button=>button.addEventListener('click',()=>{
+ const entry=places[button.dataset.place];
+ if(!entry)return;
+ const [title,message]=entry;
+ document.getElementById('dialog-title').textContent=title;
+ document.getElementById('dialog-text').textContent=message;
+}));
+function createSnow(layerId,count,minDuration=6,durationSpan=9){
+ const layer=document.getElementById(layerId);
+ for(let i=0;i<count;i++){
+  const flake=document.createElement('span');
+  flake.className='flake';
+  flake.textContent=Math.random()>.5?'✦':'·';
+  flake.style.left=(Math.random()*100)+'%';
+  flake.style.animationDuration=(minDuration+Math.random()*durationSpan)+'s';
+  flake.style.animationDelay=(-Math.random()*12)+'s';
+  flake.style.opacity=(.3+Math.random()*.65);
+  layer.appendChild(flake);
+ }
+}
+createSnow('title-snow',48);
+createSnow('intro-snow',34,8,10);
+createSnow('map-snow',34);
+</script>
+</body>
+</html>
