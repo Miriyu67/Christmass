@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17182d">
+<title>The Spirit of Christmas</title>
+<style>
+:root{--cream:#fff2d8;--gold:#ffdf9a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#15182b;color:var(--cream);font-family:Georgia,serif}
+button{font:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
+#title-screen{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111831}
+#title-backdrop{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.04)}
+#title-composition{position:relative;z-index:1;width:min(100vw,177.78vh);aspect-ratio:16/9;flex:none;overflow:hidden}
+#title-art{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#title-play{position:absolute;z-index:3;left:50%;top:73%;transform:translate(-50%,-50%);width:28%;height:16%;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+#title-play:focus-visible{outline:3px dashed white;outline-offset:5px}
+#loading-screen{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px;background:radial-gradient(ellipse at center,#2c2b45,#121526 80%);color:#fff2d8;text-align:center}
+#loading-screen.active{display:flex}
+.loading-title{font:700 clamp(18px,3.2vw,24px)/1.2 monospace;color:#ffe5ad;text-shadow:1px 2px #100f1c;letter-spacing:.05em}
+.loading-bar-wrap{width:min(340px,84vw);height:16px;padding:2px;border:2px solid #d8b77e;background:#19172a;box-shadow:0 0 0 2px #0f0d1b}
+.loading-bar-fill{width:0%;height:100%;background:linear-gradient(90deg,#d89d54,#ffe2a7);transition:width .18s ease-out}
+.loading-count{font:700 13px/1.4 monospace;color:#e5dced}
+#loading-skip{display:none;margin-top:6px;border:1px solid #d8b77e;background:#29243a;color:#fff0d1;padding:8px 14px;border-radius:4px;font:700 12px monospace;box-shadow:0 3px 0 #100f1c;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+#loading-skip.visible{display:inline-flex}
+#inventory-overlay{position:fixed;inset:0;z-index:42;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(10,13,26,.82);backdrop-filter:blur(2px)}
+#inventory-overlay.active{display:flex}
+#inventory-card{position:relative;width:min(420px,94vw);aspect-ratio:768/1024;max-height:88svh;display:flex;align-items:center;justify-content:center;background:url("inventory-rucksack.png") center/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(0 14px 36px rgba(0,0,0,.75))}
+#inventory-close-hit{position:absolute;right:6.5%;top:13.5%;width:11%;height:7%;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;border-radius:6px}
+#inventory-close-hit:active{background:rgba(255,227,173,.18)}
+#inventory-slots{position:absolute;left:15.5%;right:15.5%;top:23%;height:37.5%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4.5% 4%}
+.inv-slot{position:relative;border:2px solid transparent;border-radius:8px;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;color:#ffe8bd;font:700 12px monospace}
+.inv-slot.selected{border-color:#ffe39e;box-shadow:0 0 12px rgba(255,227,158,.65),inset 0 0 10px rgba(255,227,158,.25)}
+.inv-slot-icon{font-size:clamp(22px,6.2vw,34px);line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.75))}
+.inv-slot-count{position:absolute;right:5px;bottom:3px;padding:1px 4px;border-radius:4px;background:rgba(20,16,28,.88);color:#ffe9be;font:700 10px/1.1 monospace}
+#inventory-detail{position:absolute;left:16.5%;right:16.5%;top:64.5%;height:16.8%;padding:6px 10px;display:flex;flex-direction:column;justify-content:flex-start;gap:3px;color:#fff2d8;font-family:monospace;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#d8b77e transparent}
+#inventory-detail::-webkit-scrollbar{width:4px}
+#inventory-detail::-webkit-scrollbar-thumb{background:#d8b77e;border-radius:4px}
+#inventory-detail-title{margin:0;font:700 clamp(11px,3.2vw,14px)/1.2 monospace;color:#ffe5ad}
+#inventory-detail-desc{margin:0;font:clamp(10px,2.6vw,11.5px)/1.25 monospace;color:#e7dac7;overflow-wrap:anywhere}
+#inventory-footer{position:absolute;left:16.5%;right:16.5%;bottom:13.8%;height:5.5%;display:flex;align-items:center;justify-content:space-between;padding:0 6px;color:#ffe5ad;font:700 clamp(10px,2.7vw,12px)/1 monospace}
+#quest-overlay{position:fixed;inset:0;z-index:42;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(10,13,26,.82);backdrop-filter:blur(2px)}
+#quest-overlay.active{display:flex}
+#quest-card{position:relative;width:min(420px,94vw);aspect-ratio:768/1024;max-height:88svh;display:flex;align-items:center;justify-content:center;background:url("tasks-panel.png") center/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(0 14px 36px rgba(0,0,0,.75))}
+#quest-close-hit{position:absolute;right:6.5%;top:13.5%;width:11%;height:7%;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;border-radius:6px}
+#quest-close-hit:active{background:rgba(255,227,173,.18)}
+#quest-list{position:absolute;left:15.5%;right:15.5%;top:23%;bottom:20%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:8px 6px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:#d8b77e transparent}
+#quest-list::-webkit-scrollbar{width:4px}
+#quest-list::-webkit-scrollbar-thumb{background:#d8b77e;border-radius:4px}
+.quest-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid rgba(216,183,126,.45);background:rgba(20,16,28,.65);color:#fff2d8;font-family:monospace}
+.quest-item.done{opacity:.65;border-color:rgba(120,200,150,.45)}
+.quest-check{flex:none;width:16px;height:16px;margin-top:1px;border:2px solid #d8b77e;border-radius:4px;display:flex;align-items:center;justify-content:center;font:700 11px/1 monospace;color:#ffe5ad}
+.quest-item.done .quest-check{border-color:#69d193;color:#69d193}
+.quest-body{min-width:0;display:flex;flex-direction:column;gap:2px}
+.quest-title{margin:0;font:700 clamp(11px,3vw,13px)/1.25 monospace;color:#ffe5ad}
+.quest-item.done .quest-title{text-decoration:line-through;color:#b8d8c2}
+.quest-desc{margin:0;font:clamp(10px,2.6vw,11px)/1.3 monospace;color:#e7dac7}
+.quest-empty{margin:auto;text-align:center;color:#cdbda8;font:clamp(11px,2.8vw,13px)/1.4 monospace;padding:12px}
+#quest-footer{position:absolute;left:16.5%;right:16.5%;bottom:13.8%;height:5.5%;display:flex;align-items:center;justify-content:space-between;padding:0 6px;color:#ffe5ad;font:700 clamp(10px,2.7vw,12px)/1 monospace}
+#confirm-overlay{position:fixed;inset:0;z-index:46;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,13,26,.82);backdrop-filter:blur(2px)}
+#confirm-overlay.active{display:flex}
+#confirm-card{position:relative;width:min(680px,95vw);aspect-ratio:16/9;background:url("confirm-dialog.png") center/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(0 14px 36px rgba(0,0,0,.78));container-type:inline-size}
+#confirm-title{position:absolute;left:35%;right:35%;top:12.5%;height:9.5%;display:flex;align-items:center;justify-content:center;margin:0;color:#422312;font:700 clamp(12px,3.1cqw,22px)/1 monospace;text-shadow:0 1px 0 rgba(255,244,214,.6);pointer-events:none;white-space:nowrap}
+#confirm-body{position:absolute;left:18%;right:18%;top:29%;bottom:27%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(4px,1.2cqw,10px);text-align:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#d8b77e transparent;padding:2px 3%;pointer-events:auto}
+#confirm-body::-webkit-scrollbar{width:4px}
+#confirm-body::-webkit-scrollbar-thumb{background:#d8b77e;border-radius:4px}
+#confirm-desc{margin:auto 0 0;color:#f7ead2;font:clamp(10px,1.85cqw,15px)/1.32 monospace;text-shadow:1px 1px #1d0c10;overflow-wrap:anywhere}
+#confirm-question{margin:0 0 auto;color:#ffe6b5;font:700 clamp(10px,1.95cqw,15.5px)/1.25 monospace;text-shadow:1px 2px #1d0c10;flex:none}
+#confirm-question .loc-name{color:#ffd166;text-shadow:0 0 10px rgba(255,209,102,.55),1px 2px #1d0c10}
+.confirm-btn{position:absolute;bottom:14.2%;height:11.2%;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;font:700 clamp(11px,2.5cqw,18px)/1 monospace;text-shadow:1px 2px #1a0b0d;border-radius:6px;transition:transform .1s ease,filter .12s ease}
+.confirm-btn:hover{filter:brightness(1.18)}
+.confirm-btn:active{transform:translateY(2px) scale(.97)}
+#confirm-yes{left:28.5%;width:19.2%;color:#fff2d8}
+#confirm-no{left:52.3%;width:18.8%;color:#f3e4d0}
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.flake{position:absolute;top:-12px;color:#fff;text-shadow:0 0 5px white;animation:fall linear infinite;opacity:.8}
+@keyframes fall{to{transform:translate(18px,110vh)}}
+#intro-screen{display:none;min-height:100svh;padding:12px;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:radial-gradient(ellipse at center,#34334b,#15182b 80%);position:relative}
+#intro-screen.visible{display:flex}
+#intro-topbar{display:flex;align-items:center;justify-content:space-between;width:min(1100px,100%);gap:8px;z-index:7}
+#back-button{z-index:7;border:1px solid #d8b77e;background:#29243a;color:#fff0d1;padding:9px 15px;border-radius:4px;font:bold 13px monospace;box-shadow:0 3px 0 #100f1c;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+#dialogue-controls{display:none;align-items:center;gap:8px}
+#dialogue-controls.visible{display:flex}
+.ctrl-btn{border:1px solid #d8b77e;background:#29243a;color:#fff0d1;padding:9px 13px;border-radius:4px;font:bold 13px monospace;box-shadow:0 3px 0 #100f1c;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;display:inline-flex;align-items:center;gap:6px;transition:background .12s ease,border-color .12s ease,transform .08s ease}
+.ctrl-btn:active{transform:translateY(2px)}
+.ctrl-btn.active{background:#3d3257;border-color:#ffd166;color:#ffe5ad;box-shadow:0 0 10px rgba(255,209,102,.35),0 3px 0 #100f1c}
+.ctrl-btn .ctrl-icon{color:#e6a955;font-size:11px;line-height:1}
+.ctrl-btn.active .ctrl-icon{color:#ffd166}
+.fs-btn{border:1px solid #d8b77e;background:#29243a;color:#fff0d1;padding:9px 11px;border-radius:4px;font:bold 13px/1 monospace;box-shadow:0 3px 0 #100f1c;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:background .12s ease,border-color .12s ease,transform .08s ease}
+.fs-btn:active{transform:translateY(2px)}
+.fs-btn.active{background:#3d3257;border-color:#ffd166;color:#ffe5ad;box-shadow:0 0 10px rgba(255,209,102,.35),0 3px 0 #100f1c}
+#village-topbar{display:flex;align-items:center;justify-content:space-between;width:min(1100px,100%);gap:8px;z-index:7}
+#rotate-hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid #d8b77e;background:rgba(24,21,38,.94);color:#ffe5ad;font:700 12px/1.2 monospace;box-shadow:0 6px 20px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+#rotate-hint.visible{display:inline-flex}
+#intro-stage{position:relative;width:min(1100px,100%);height:min(70svh,620px);min-height:340px;aspect-ratio:16/9;background:#171a2b;overflow:hidden;border:3px solid #c9a878;box-shadow:0 0 0 3px #211b31,0 12px 34px #0009}
+#stage-border-overlay{display:none}
+#stage-background{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#171a2b;image-rendering:pixelated}
+#vanya{position:absolute;z-index:2;right:5%;bottom:22%;height:76%;max-width:48%;object-fit:contain;object-position:bottom;image-rendering:pixelated;display:none;filter:drop-shadow(0 2px 3px #0008)}
+#character-portrait{position:absolute;z-index:2;left:5%;bottom:22%;height:76%;max-width:48%;object-fit:contain;object-position:bottom;image-rendering:pixelated;display:none;filter:drop-shadow(0 2px 3px #0008)}
+#intro-snow{z-index:3;display:none}
+#intro-snow.active{display:block}
+#cafe-choices{position:absolute;z-index:6;inset:0;display:none;pointer-events:none}
+#cafe-choices.active{display:block}
+.cafe-hit-red{position:absolute;left:55%;top:35%;width:16%;height:34%;border:0;background:transparent;cursor:pointer;pointer-events:auto;touch-action:manipulation;border-radius:10px}
+.cafe-hit-red:hover{box-shadow:inset 0 0 0 2px rgba(255,224,164,.55);background:rgba(255,224,164,.08)}
+.cafe-hit-bar{position:absolute;left:3%;top:32%;width:clamp(54px,8.5%,96px);aspect-ratio:1/1;border:0;border-radius:10px;background:transparent;cursor:pointer;pointer-events:auto;touch-action:manipulation;padding:0;filter:drop-shadow(0 5px 10px rgba(0,0,0,.65));transition:transform .12s ease,filter .12s ease}
+.cafe-hit-bar:hover{transform:scale(1.06);filter:drop-shadow(0 7px 14px rgba(255,224,164,.55))}
+.cafe-hit-bar:active{transform:scale(.95)}
+.cafe-hit-bar img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+#cafe-menu-overlay{position:fixed;inset:0;z-index:48;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(10,13,26,.84);backdrop-filter:blur(2px)}
+#cafe-menu-overlay.active{display:flex}
+#cafe-menu-card{position:relative;width:min(440px,92vw);aspect-ratio:3/4;max-height:90svh;background:#2a1712 center/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(0 14px 36px rgba(0,0,0,.8));container-type:inline-size;border-radius:12px;overflow:hidden}
+#cafe-menu-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;pointer-events:none;z-index:0}
+#cafe-menu-close{position:absolute;z-index:2;right:2.2%;top:1.8%;width:9.5%;height:7%;border:0;background:transparent;cursor:pointer;touch-action:manipulation;border-radius:6px}
+#cafe-menu-close:active{background:rgba(255,227,173,.2)}
+.drink-buy-btn{position:absolute;z-index:2;right:11.5%;width:21.5%;height:8.2%;border:0;background:transparent;cursor:pointer;touch-action:manipulation;border-radius:6px;transition:background .12s ease,filter .12s ease}
+.drink-buy-btn:hover:not(:disabled){background:rgba(255,226,167,.18)}
+.drink-buy-btn:active:not(:disabled){background:rgba(255,226,167,.32)}
+.drink-buy-btn:disabled{cursor:not-allowed}
+.drink-row-overlay{position:absolute;z-index:1;left:11.5%;right:10.5%;height:14.2%;border-radius:8px;pointer-events:none;transition:background .2s ease}
+.drink-row-overlay.purchased{background:rgba(28,24,26,.52)}
+.drink-row-overlay.purchased::after{content:"КУПЛЕНО";position:absolute;right:6%;top:50%;transform:translateY(-50%);padding:3px 8px;border-radius:4px;background:rgba(30,24,26,.9);border:1px solid #8a7f76;color:#d6cdc6;font:700 clamp(8px,2.4cqw,12px)/1 monospace;letter-spacing:.04em}
+#drink-row-chocolate{top:21.4%}#drink-btn-chocolate{top:24.8%}
+#drink-row-raf{top:38.2%}#drink-btn-raf{top:41.6%}
+#drink-row-tea{top:55.0%}#drink-btn-tea{top:58.4%}
+#drink-row-latte{top:71.8%}#drink-btn-latte{top:75.2%}
+#cafe-menu-wallet{position:absolute;z-index:2;left:65.5%;top:88.2%;height:5.5%;display:flex;align-items:center;color:#ffe6b5;font:700 clamp(12px,3.6cqw,20px)/1 monospace;text-shadow:1px 2px #1d0c10;pointer-events:none}
+#red-answer-choices{position:absolute;left:0;right:0;top:0;bottom:0;z-index:7;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1vw,8px);padding:4% 6% 10%;pointer-events:none}
+#red-answer-choices.active{display:flex}
+.answer-opt-btn{pointer-events:auto;position:relative;width:min(360px,74%);min-height:clamp(28px,4.6vw,46px);padding:5px 20px;border:0;background:url("answer_options.png") center/100% 100% no-repeat;image-rendering:pixelated;color:#3a2012;font:700 clamp(10px,1.45vw,15px)/1.15 monospace;text-shadow:0 1px 0 rgba(255,244,214,.65);cursor:pointer;touch-action:manipulation;transition:transform .1s ease,filter .12s ease}
+.answer-opt-btn:hover{transform:scale(1.03);filter:brightness(1.08)}
+.answer-opt-btn:active{transform:scale(.97)}
+.rating-green{color:#6ee7a0;font-weight:700}
+.rating-red{color:#ff6b78;font-weight:700}
+#phone-overlay{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:#0e1222;cursor:pointer;touch-action:manipulation;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+#phone-overlay.active{display:flex}
+#phone-overlay.standalone{position:fixed;z-index:40;background:rgba(10,13,26,.92);padding:12px}
+#phone-overlay:focus-visible{outline:3px dashed #ffe3ad;outline-offset:-4px}
+#phone-frame{position:relative;height:100%;width:auto;max-width:100%;max-height:100%;aspect-ratio:16/9;flex:none;overflow:hidden;container-type:inline-size;background:#0e1222}
+#phone-img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;user-select:none;-webkit-user-drag:none}
+#phone-back-btn{position:absolute;z-index:6;left:34.9%;top:11.5%;width:4.2%;height:8.5%;border:0;border-radius:6px;background:transparent;cursor:pointer;touch-action:manipulation;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+#phone-back-btn:hover,#phone-back-btn:focus-visible{background:rgba(255,255,255,.12);outline:none}
+#phone-list-header{position:absolute;z-index:5;left:38.8%;right:34.77%;top:10.76%;height:10.25%;display:none;align-items:center;padding-left:1.2%;background:#171a31;color:#f3f5ff;font:700 clamp(9px,1.55cqw,16px)/1 monospace;pointer-events:none}
+#phone-list-header.active{display:flex}
+#phone-chat-header{position:absolute;z-index:5;left:39.3%;right:37.5%;top:11.2%;height:9.2%;display:flex;align-items:center;padding-left:1%;background:#171a31;color:#f3f5ff;font:700 clamp(8px,1.28cqw,14px)/1.1 monospace;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#phone-chat-header.hidden{display:none}
+#phone-chats-list{position:absolute;z-index:5;left:34.77%;right:34.77%;top:21.01%;bottom:16.32%;display:none;flex-direction:column;gap:clamp(4px,1cqw,8px);padding:4% 4%;background:#111526;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#4b5682 transparent}
+#phone-chats-list.active{display:flex}
+#phone-chats-list::-webkit-scrollbar{width:4px}
+#phone-chats-list::-webkit-scrollbar-thumb{background:#4b5682;border-radius:4px}
+#phone-chats-list::-webkit-scrollbar-track{background:transparent}
+.chat-item{width:100%;text-align:left;border:1px solid #353e63;border-radius:8px;background:#1b213b;color:#f3f5ff;padding:clamp(5px,1.1cqw,10px);cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;gap:3px;font-family:monospace;-webkit-tap-highlight-color:transparent;user-select:none}
+.chat-item:hover,.chat-item:focus-visible{background:#252d50;border-color:#5f72a8;outline:none}
+.chat-item-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.chat-item-name{font:700 clamp(8px,1.25cqw,13px)/1.2 monospace;color:#fff0d1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-item-time{font:clamp(7px,1.05cqw,11px)/1 monospace;color:#9ea9d1;flex:none}
+.chat-item-preview{font:clamp(7px,1.08cqw,11px)/1.25 monospace;color:#b8c3e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chats-empty{margin-top:auto;text-align:center;color:#7f8ab5;font:clamp(7px,1.05cqw,11px)/1.35 monospace;padding:8px 4px}
+#phone-chat-area{position:absolute;z-index:4;left:34.77%;right:34.77%;top:21.01%;bottom:16.32%;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:3% 3.5% 4%;gap:clamp(4px,1.1cqw,9px);pointer-events:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#4b5682 transparent;cursor:pointer}
+#phone-chat-area.hidden{display:none}
+#phone-chat-area::-webkit-scrollbar{width:4px}
+#phone-chat-area::-webkit-scrollbar-thumb{background:#4b5682;border-radius:4px}
+#phone-chat-area::-webkit-scrollbar-track{background:transparent}
+.msg{max-width:86%;padding:0.45em 0.65em 0.35em;border-radius:10px;font:clamp(9px,1.38cqw,14px)/1.32 monospace;color:#f3f5ff;overflow-wrap:anywhere;word-break:break-word;box-shadow:0 2px 6px #0006;animation:msg-pop .22s ease-out both;flex:none}
+.msg.no-anim{animation:none}
+.msg:first-child{margin-top:auto}
+.msg.in{align-self:flex-start;background:#2a3052;border:1px solid #414975;border-bottom-left-radius:3px}
+.msg.out{align-self:flex-end;background:#3c588f;border:1px solid #5e7eb8;border-bottom-right-radius:3px}
+.msg-text{white-space:pre-wrap}
+.msg-time{display:block;text-align:right;font-size:.74em;line-height:1;margin-top:3px;color:#b8c3e8;opacity:.88}
+.msg.out .msg-time{color:#d3e3ff}
+.tx-badge{align-self:center;background:#1f6f43;border:1px solid #48c77e;color:#eafff2;border-radius:999px;padding:0.28em 0.8em;font:700 clamp(8px,1.2cqw,12px)/1.2 monospace;box-shadow:0 2px 6px #0005;flex:none;margin:2px 0}
+.call-badge{align-self:center;display:inline-flex;align-items:center;gap:0.35em;background:#7c2430;border:1px solid #e05a6b;color:#ffe9ec;border-radius:999px;padding:0.28em 0.78em;font:700 clamp(8px,1.15cqw,11.5px)/1.2 monospace;box-shadow:0 2px 6px #0005;flex:none;margin:2px 0}
+.call-badge-icon{width:1em;height:1em;flex:none;display:inline-block}
+@keyframes msg-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+#phone-hint{position:absolute;right:2.5%;bottom:3%;color:#ffe3ad;font:bold clamp(8px,1.05cqw,12px) monospace;text-shadow:1px 2px #11162a;pointer-events:none;white-space:nowrap;opacity:.92}
+#phone-clock{position:absolute;left:35.84%;top:5.73%;width:7.4%;height:3.65%;background:#161930;color:#cdd2ed;font:700 clamp(7px,1.55cqw,16px)/1 monospace;display:flex;align-items:center;justify-content:flex-start;padding-left:0.55%;letter-spacing:.02em;pointer-events:none;user-select:none}
+#phone-close-btn{position:fixed;top:12px;left:12px;z-index:45;display:none;border:1px solid #d8b77e;background:#29243a;color:#fff0d1;padding:8px 14px;border-radius:4px;font:bold 12px monospace;box-shadow:0 3px 0 #100f1c;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+#phone-close-btn.active{display:inline-flex;align-items:center;gap:6px}
+#phone-toggle-btn{display:none!important}
+#phone-toggle-btn.visible{display:none!important}
+#phone-toggle-btn:hover,#phone-toggle-btn:focus-visible{border-color:#ffe2a7;outline:none}
+#phone-toggle-btn:active{transform:translateY(2px)}
+#phone-toggle-btn svg{width:22px;height:22px;display:block}
+#dialogue-frame{position:absolute;z-index:4;left:2%;right:2%;bottom:2%;height:36%;background:url("dialogue-frame(1).png") center/100% 100% no-repeat;display:flex;align-items:stretch;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+#dialogue-content{position:absolute;left:9%;right:9%;top:24%;bottom:24%;width:auto;height:auto;overflow:auto;padding:0;text-align:left;scrollbar-width:none}#dialogue-content::-webkit-scrollbar{display:none}
+#speaker-plate{display:none;position:absolute;z-index:5;left:5%;top:-13%;width:min(245px,35%);height:31%;background:url("nameplate(1)-1.png") center/100% 100% no-repeat;align-items:center;justify-content:center;padding:0 8% 0 13%;font:bold clamp(12px,1.8vw,18px) monospace;color:#fff0d1;text-shadow:1px 2px #28172b}
+#dialogue-text{margin:0;color:#fff4df;font:clamp(12px,1.45vw,16px)/1.38 monospace;text-shadow:1px 1px #302337;white-space:pre-wrap;overflow-wrap:anywhere}
+#dialogue-text.narration{color:#d6d0d1;font-style:italic}
+.char-mention{font-weight:700;font-style:normal}
+.char-anya{color:#ff8ec7;text-shadow:0 0 8px rgba(255,142,199,.45)}
+.char-vanya{color:#7cc8ff;text-shadow:0 0 8px rgba(124,200,255,.45)}
+.char-red{color:#9b5de5;text-shadow:0 0 8px rgba(155,93,229,.45)}
+.char-solnce{color:#c9966b;text-shadow:0 0 8px rgba(201,150,107,.45)}
+.char-mentol{color:#d4b3ff;text-shadow:0 0 8px rgba(212,179,255,.45)}
+#bottom-hud{display:none}
+#continue-hint{position:absolute;right:10%;bottom:13%;z-index:6;max-width:76%;overflow:hidden;text-overflow:ellipsis;color:#ffe3ad;font:bold clamp(9px,1.05vw,11px) monospace;text-shadow:1px 2px #29182c;pointer-events:none;white-space:nowrap}
+#village-screen{display:none;min-height:100svh;padding:12px;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:radial-gradient(ellipse at 50% 0%,#34334b,#15182b 80%);position:relative}
+#village-screen.visible{display:flex}
+#village-back-button{align-self:flex-start;z-index:7;border:1px solid #d8b77e;background:#29243a;color:#fff0d1;padding:9px 15px;border-radius:4px;font:bold 13px monospace;box-shadow:0 3px 0 #100f1c;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+#village-stage{position:relative;width:min(1100px,100%);height:auto;min-height:0;aspect-ratio:1672/941;background:#171a2b;overflow:hidden;border:3px solid #c9a878;box-shadow:0 0 0 3px #211b31,0 12px 34px #0009}
+.map{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.hotspot{position:absolute;z-index:3;transform:translate(-50%,-50%);width:clamp(54px,8.2vw,104px);aspect-ratio:1/1;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;filter:drop-shadow(0 5px 10px rgba(0,0,0,.65));transition:transform .12s ease,filter .12s ease;-webkit-tap-highlight-color:transparent;user-select:none}
+.hotspot:hover{transform:translate(-50%,-53%) scale(1.05);filter:drop-shadow(0 7px 14px rgba(255,224,164,.45))}
+.hotspot:active{transform:translate(-50%,-47%) scale(.97)}
+.hotspot:focus-visible{outline:3px dashed #ffe2a7;outline-offset:4px;border-radius:10px}
+.hotspot img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.cafe{left:16%;top:20%}
+.store{left:55%;top:21%}.home{left:82%;top:20%}.street{left:89%;top:46%}.lake{left:37%;top:87%}
+.hotspot.locked{display:none!important}
+#map-snow{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#village-dialogue{position:relative;width:min(1100px,100%);padding:clamp(22px,5vw,34px) clamp(26px,8vw,78px);background:url("dialogue-frame(1).png") center/100% 100% no-repeat;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:left}
+#dialog-title{margin:0;font:700 clamp(14px,2vw,19px)/1.25 monospace;color:var(--gold);text-shadow:1px 2px #28172b}
+#dialog-text{margin:0;font:clamp(12px,1.6vw,15px)/1.45 monospace;color:#fff4df;text-shadow:1px 1px #302337}
+#village-hud{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;margin-top:auto;padding-top:10px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+#village-hud-buttons{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
+#village-weather{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;border:1px solid rgba(216,183,126,.55);background:rgba(24,23,41,.85);color:#ffe8bd;font:700 12px/1.2 monospace;letter-spacing:.03em;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+@media(max-width:600px) and (orientation:portrait){
+ #intro-screen{padding:10px;gap:12px;justify-content:flex-start}
+ #back-button{padding:8px 12px;font-size:12px}
+ .ctrl-btn{padding:8px 11px;font-size:12px}
+ .fs-btn{padding:8px 10px;font-size:12px}
+ #intro-stage{position:relative;height:auto;min-height:0;width:100%;aspect-ratio:16/9;overflow:visible;background:transparent;border:0;box-shadow:none}
+ #stage-background{position:relative;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:3px solid #c9a878;box-shadow:0 0 0 3px #211b31,0 12px 34px #0009;display:block;z-index:1}
+ #vanya{position:absolute;height:78%;max-width:56%;right:2%;bottom:0;z-index:3}
+ #character-portrait{position:absolute;height:78%;max-width:56%;left:2%;bottom:0;z-index:3}
+ #stage-border-overlay{position:absolute;inset:0;border:3px solid #c9a878;box-shadow:0 0 0 3px #211b31,inset 0 0 0 1px rgba(255,227,173,.25);pointer-events:none;z-index:4}
+ #intro-stage #store-plaza-btn{right:2.2%;bottom:auto;top:calc(56.25vw - 68px);width:clamp(44px,12vw,64px)}
+ #intro-snow{position:absolute;inset:0;height:100%;z-index:5}
+ #intro-stage #dialogue-frame{position:relative;left:0;right:0;bottom:auto;margin-top:38px;width:100%;aspect-ratio:16/8;height:auto;min-height:190px;max-height:32svh;background-size:100% 100%;z-index:6}
+ #intro-stage #dialogue-content{left:13%;right:13%;top:22%;bottom:26%}
+ #dialogue-text{font-size:clamp(13px,3.7vw,17px);line-height:1.4}
+ #speaker-plate{left:4%;top:-34px;width:min(220px,54vw);height:58px;background-size:100% 100%;padding:0 18px 0 28px;font-size:15px}
+ #intro-stage #continue-hint{right:13%;bottom:13%;font-size:10px}
+ #phone-overlay{position:fixed;inset:0;z-index:40;background:rgba(10,13,26,.94);padding:12px}
+ #phone-frame{width:100%;height:auto;max-height:100%;aspect-ratio:16/9}
+ #phone-hint{font-size:9px;right:3%;bottom:3%}
+ #bottom-hud{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;margin-top:auto;padding-top:12px;padding-bottom:max(8px,env(safe-area-inset-bottom));z-index:6}
+ #hud-buttons{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
+.hud-icon-btn{width:clamp(64px,18vw,84px);height:clamp(64px,18vw,84px);padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;position:relative;transition:transform .12s ease;filter:drop-shadow(0 5px 10px rgba(0,0,0,.55))}
+ .hud-icon-btn:active{transform:translateY(2px) scale(.97)}
+.hud-icon-btn.locked{opacity:.42;filter:grayscale(.75) drop-shadow(0 5px 10px rgba(0,0,0,.55));cursor:not-allowed}
+.hud-icon-btn.locked:active{transform:none}
+ .hud-icon-btn img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.hud-dot{position:absolute;top:4px;right:4px;width:14px;height:14px;border-radius:50%;background:#ff3b47;border:2px solid #fff2d8;box-shadow:0 0 8px rgba(255,59,71,.95),0 2px 4px rgba(0,0,0,.6);display:none;pointer-events:none;z-index:2;animation:dot-pulse 1.2s ease-in-out infinite}
+.hud-dot.active{display:block}
+@keyframes dot-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+ #hud-weather{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;border:1px solid rgba(216,183,126,.55);background:rgba(24,23,41,.85);color:#ffe8bd;font:700 12px/1.2 monospace;letter-spacing:.03em;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+}
+@media(max-width:600px){
+ #village-screen{padding:15px 8px 25px}
+ .frame{padding:4px;border-width:2px}
+ .subtitle{font-size:11px}.hint{font-size:10px}
+ .map-dialog{padding:12px;margin-top:12px}
+ .map-dialog h2{font-size:14px}.map-dialog p{font-size:11px}
+ .cafe{left:18%}.street{left:87%}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #intro-screen{min-height:100svh;height:100svh;padding:6px 12px;gap:0;justify-content:center}
+ #intro-topbar{position:absolute;left:12px;right:12px;top:8px;width:auto}
+ #back-button{padding:6px 10px;font-size:11px}
+ .ctrl-btn{padding:6px 10px;font-size:11px}
+ .fs-btn{padding:6px 9px;font-size:11px}
+ #village-screen{min-height:100svh;height:100svh;padding:6px 12px;gap:6px;justify-content:center}
+ #village-topbar{position:absolute;left:12px;right:12px;top:8px;width:auto}
+ #village-back-button{padding:6px 10px;font-size:11px}
+ #village-stage{width:min(1100px, calc((100svh - 90px) * 1.7778));max-height:calc(100svh - 90px)}
+ #village-dialogue{padding:12px 44px;gap:2px}
+ #dialog-title{font-size:13px}
+ #dialog-text{font-size:11px;line-height:1.3}
+ #village-hud{padding-top:2px;padding-bottom:2px;margin-top:0;flex-direction:row;justify-content:center;gap:14px}
+ #village-hud-buttons{width:auto;gap:10px}
+ #village-hud .hud-icon-btn{width:42px;height:42px}
+ #cafe-menu-card{width:auto;height:90svh;max-width:90vw}
+ #inventory-card,#quest-card{width:auto;height:90svh;max-width:90vw}
+ #confirm-card{width:min(560px,84vw);max-height:90svh}
+@media(max-width:600px) and (orientation:portrait){
+ #confirm-card{width:min(680px,96vw)}
+ #confirm-body{left:14%;right:14%;top:27%;bottom:26%}
+ #confirm-desc{font-size:clamp(10px,2.75cqw,14px);line-height:1.28}
+ #confirm-question{font-size:clamp(10px,2.8cqw,14px);line-height:1.22}
+}
+ #intro-stage{width:min(1100px, calc((100svh - 16px) * 1.7778));height:min(calc(100svh - 16px), calc((100vw - 24px) / 1.7778));min-height:0;aspect-ratio:16/9}
+ #stage-background{object-fit:cover}
+ #vanya{height:76%;max-width:38%;right:4%;bottom:33%}
+ #character-portrait{height:76%;max-width:38%;left:4%;bottom:33%}
+ #intro-stage #dialogue-frame{left:3%;right:3%;bottom:2%;height:36%}
+ #intro-stage #dialogue-content{left:10%;right:10%;top:24%;bottom:22%}
+ #dialogue-text{font-size:clamp(11px,2.1vh,15px);line-height:1.35}
+ #speaker-plate{left:5%;top:-14%;width:min(220px,28%);height:30%;font-size:clamp(11px,2vh,15px)}
+ #intro-stage #continue-hint{right:9%;bottom:10%;font-size:clamp(9px,1.5vh,11px)}
+}
+@media(min-width:601px),(orientation:landscape){
+ #intro-stage #dialogue-frame{height:38%}
+ #intro-stage #dialogue-content{top:26%;bottom:24%}
+ #intro-stage #continue-hint{bottom:12%;right:9%}
+}
+
+.quest-claim-btn{margin-top:6px;align-self:flex-start;border:1px solid #ffd166;background:#3a2b1d;color:#ffe9b5;padding:4px 10px;border-radius:5px;font:700 11px/1.2 monospace;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 0 #140e16}
+.quest-claim-btn:hover{background:#4d3824}
+.quest-claim-btn:active{transform:translateY(1px)}
+#cafe-plaza-btn{position:absolute;z-index:7;right:3%;bottom:41%;width:clamp(54px,8.5%,96px);aspect-ratio:1/1;display:none;padding:0;border:0;border-radius:10px;background:transparent;cursor:pointer;touch-action:manipulation;align-items:center;justify-content:center;filter:drop-shadow(0 5px 10px rgba(0,0,0,.65));transition:transform .12s ease,filter .12s ease}
+#cafe-plaza-btn.visible{display:inline-flex}
+#cafe-plaza-btn:hover{transform:scale(1.06);filter:drop-shadow(0 7px 14px rgba(255,224,164,.55))}
+#cafe-plaza-btn:active{transform:scale(.95)}
+#cafe-plaza-btn img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+
+#store-choices{position:absolute;z-index:6;inset:0;display:none;pointer-events:none}
+#store-choices.active{display:block}
+.store-hit-mandarins{position:absolute;left:5%;top:56%;width:24%;height:34%;border:0;border-radius:12px;background:transparent;color:transparent;font-size:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+.store-hit-mandarins:hover{box-shadow:inset 0 0 0 2px rgba(255,224,164,.45);background:rgba(255,224,164,.06)}
+.store-hit-checkout{position:absolute;right:5%;top:48%;width:28%;height:38%;border:0;border-radius:12px;background:transparent;color:transparent;font-size:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+.store-hit-checkout:hover{box-shadow:inset 0 0 0 2px rgba(255,224,164,.45);background:rgba(255,224,164,.06)}
+#store-plaza-btn{position:absolute;z-index:7;right:2.5%;bottom:2.5%;width:clamp(46px,7.8%,84px);aspect-ratio:1/1;display:none;padding:0;border:0;border-radius:10px;background:transparent;cursor:pointer;touch-action:manipulation;align-items:center;justify-content:center;filter:drop-shadow(0 5px 10px rgba(0,0,0,.65));transition:transform .12s ease,filter .12s ease}
+#store-plaza-btn.visible{display:inline-flex}
+#store-plaza-btn:hover{transform:scale(1.06);filter:drop-shadow(0 7px 14px rgba(255,224,164,.55))}
+#store-plaza-btn:active{transform:scale(.95)}
+#store-plaza-btn img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+#mandarins-modal-overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(10,13,26,.84);backdrop-filter:blur(2px)}
+#mandarins-modal-overlay.active{display:flex}
+#mandarins-modal-card{position:relative;width:min(440px,92vw);aspect-ratio:3/4;max-height:90svh;container-type:inline-size;border-radius:12px;overflow:hidden;filter:drop-shadow(0 14px 36px rgba(0,0,0,.8))}
+#mandarins-modal-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;pointer-events:none;z-index:0}
+#mandarins-modal-close{position:absolute;z-index:2;right:2.2%;top:1.8%;width:9.5%;height:7%;border:0;border-radius:6px;background:transparent;cursor:pointer;touch-action:manipulation}
+#mandarins-modal-close:active{background:rgba(255,227,173,.2)}
+#mandarins-buy-btn{position:absolute;z-index:2;left:34%;right:34%;top:72.5%;height:9.2%;border:0;border-radius:8px;background:transparent;color:transparent;font-size:0;cursor:pointer;touch-action:manipulation}
+#mandarins-buy-btn:hover:not(:disabled){background:rgba(255,226,167,.16)}
+#mandarins-buy-btn:disabled{cursor:default}
+#mandarins-modal-wallet{position:absolute;z-index:2;left:65.5%;top:88.2%;height:5.5%;display:flex;align-items:center;justify-content:flex-start;color:#ffe6b5;font:700 clamp(12px,3.6cqw,20px)/1 monospace;text-shadow:1px 2px #1d0c10;pointer-events:none}
+.inv-slot-img{width:76%;height:76%;object-fit:contain;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.75))}
+
+</style>
+</head>
+<body>
+<section id="title-screen" aria-label="The Spirit of Christmas">
+  <img id="title-backdrop" src="title-screen.png" alt="" aria-hidden="true">
+  <div id="title-composition">
+    <img id="title-art" src="title-screen.png" alt="The Spirit of Christmas">
+    <button id="title-play" type="button" aria-label="Play"></button>
+  </div>
+  <div class="snow" id="title-snow" aria-hidden="true"></div>
+</section>
+
+<section id="loading-screen" aria-label="Загрузка" aria-live="polite">
+  <div class="loading-title">Загрузка...</div>
+  <div class="loading-bar-wrap"><div class="loading-bar-fill" id="loading-bar-fill"></div></div>
+  <div class="loading-count" id="loading-count">0 / 0</div>
+  <button id="loading-skip" type="button">Войти всё равно →</button>
+</section>
+
+<section id="intro-screen" aria-label="Вступление">
+  <div id="intro-topbar">
+    <button id="back-button" type="button">← Назад</button>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div id="dialogue-controls" aria-label="Управление диалогом">
+        <button id="auto-btn" class="ctrl-btn" type="button" aria-pressed="false"><span class="ctrl-icon" aria-hidden="true">▶</span>Авто</button>
+        <button id="skip-btn" class="ctrl-btn" type="button" aria-pressed="false"><span class="ctrl-icon" aria-hidden="true">⏭</span>Скип</button>
+      </div>
+      <button id="intro-fs-btn" class="fs-btn" type="button" aria-label="Полный экран и поворот" title="Полный экран">⛶</button>
+    </div>
+  </div>
+  <div id="intro-stage">
+    <img id="stage-background" src="bus.png" alt="">
+    <img id="vanya" src="vanya-1.png" alt="Ваня">
+    <img id="character-portrait" src="red-neutral.png" alt="Красный">
+    <div id="stage-border-overlay" aria-hidden="true"></div>
+    <div class="snow" id="intro-snow" aria-hidden="true"></div>
+    <div id="cafe-choices" aria-label="Выбор в кафе">
+      <button id="cafe-red-btn" class="cafe-hit-red" type="button" aria-label="Подойти к Красному"></button>
+      <button id="cafe-bar-btn" class="cafe-hit-bar" type="button" aria-label="Барная стойка"><img src="Cafe_button.png" alt="Барная стойка"></button>
+    </div>
+    <button id="cafe-plaza-btn" type="button" aria-label="Вернуться на площадь"><img src="Town_Square_Button.png" alt="Площадь"></button>
+    <div id="store-choices" aria-label="Выбор в магазине">
+      <button id="store-mandarins-btn" class="store-hit-mandarins" type="button" aria-label="Мандарины"></button>
+      <button id="store-checkout-btn" class="store-hit-checkout" type="button" aria-label="Касса"></button>
+    </div>
+    <button id="store-plaza-btn" type="button" aria-label="Вернуться на площадь"><img src="Town_Square_Button.png" alt="Площадь"></button>
+    <div id="red-answer-choices" aria-label="Вопросы Красному">
+      <button class="answer-opt-btn" type="button" data-topic="anya">Спросить о Ане</button>
+      <button class="answer-opt-btn" type="button" data-topic="solnce">Спросить о Солнце</button>
+      <button class="answer-opt-btn" type="button" data-topic="mentol">Спросить о Ментол</button>
+      <button class="answer-opt-btn" type="button" data-topic="exit">Давай связь Вась</button>
+    </div>
+    <div id="dialogue-frame" role="button" tabindex="0" aria-label="Нажмите, чтобы продолжить">
+      <div id="speaker-plate"><span id="speaker-name">Ваня</span></div>
+      <div id="dialogue-content"><p id="dialogue-text" class="narration"></p></div>
+      <div id="continue-hint">▼ Нажмите, чтобы продолжить</div>
+    </div>
+    <div id="phone-overlay" role="button" tabindex="0" aria-label="Нажмите, чтобы показать следующее сообщение">
+      <div id="phone-frame">
+        <img id="phone-img" src="phone.png" alt="Переписка с #ЛюблюУбьюМамуАни">
+        <div id="phone-clock" aria-hidden="true">21:30</div>
+        <button id="phone-back-btn" type="button" aria-label="Назад"></button>
+        <div id="phone-chat-header">#ЛюблюУбьюМамуАни</div>
+        <div id="phone-list-header">Чаты</div>
+        <div id="phone-chats-list" aria-label="Список переписок"></div>
+        <div id="phone-chat-area" aria-live="polite"></div>
+        <div id="phone-hint">▼ Нажмите, чтобы продолжить</div>
+      </div>
+    </div>
+  </div>
+  <div id="bottom-hud" aria-label="Быстрое меню">
+    <div id="hud-buttons">
+      <button class="hud-icon-btn" id="hud-inventory-btn" type="button" aria-label="Инвентарь" title="Инвентарь">
+        <img src="button-inventory.png" alt="Инвентарь">
+      </button>
+      <button class="hud-icon-btn" id="hud-phone-btn" type="button" aria-label="Телефон" title="Телефон">
+        <img src="button-phone.png" alt="Телефон">
+      </button>
+      <button class="hud-icon-btn" id="hud-quest-btn" type="button" aria-label="Задания" title="Задания">
+        <img src="button-quest.png" alt="Задания">
+        <span class="hud-dot" id="hud-quest-dot" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div id="hud-weather" aria-label="Погода">❄ -8°C · Снег</div>
+  </div>
+</section>
+
+<div id="inventory-overlay" role="dialog" aria-modal="true" aria-label="Рюкзак">
+  <div id="inventory-card">
+    <button id="inventory-close-hit" type="button" aria-label="Закрыть рюкзак"></button>
+    <div id="inventory-slots" aria-label="Слоты рюкзака"></div>
+    <div id="inventory-detail">
+      <p id="inventory-detail-title">Рюкзак пуст</p>
+      <p id="inventory-detail-desc">Нажми на слот, чтобы посмотреть предмет.</p>
+    </div>
+    <div id="inventory-footer">
+      <span id="inventory-count">Слоты: 0 / 6</span>
+      <span id="inventory-money">Кошелёк: 20$</span>
+    </div>
+  </div>
+</div>
+
+<div id="quest-overlay" role="dialog" aria-modal="true" aria-label="Задания">
+  <div id="quest-card">
+    <button id="quest-close-hit" type="button" aria-label="Закрыть задания"></button>
+    <div id="quest-list" aria-label="Список заданий"></div>
+    <div id="quest-footer">
+      <span id="quest-count">Активно: 0</span>
+      <span id="quest-done-count">Готово: 0</span>
+    </div>
+  </div>
+</div>
+
+<div id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div id="confirm-card">
+    <h2 id="confirm-title">Кафе</h2>
+    <div id="confirm-body">
+      <p id="confirm-desc">Пахнет корицей, медом и шутками про раф на кокосовом.</p>
+      <p id="confirm-question">Вы хотите войти в локацию <span class="loc-name">Кафе</span>?</p>
+    </div>
+    <button id="confirm-yes" class="confirm-btn" type="button">Да</button>
+    <button id="confirm-no" class="confirm-btn" type="button">Нет</button>
+  </div>
+</div>
+
+
+<div id="mandarins-modal-overlay" role="dialog" aria-modal="true" aria-label="Покупка мандаринов">
+  <div id="mandarins-modal-card">
+    <img id="mandarins-modal-bg" src="Mandarin_store.png" alt="" aria-hidden="true">
+    <button id="mandarins-modal-close" type="button" aria-label="Закрыть окно"></button>
+    <button id="mandarins-buy-btn" type="button" aria-label="Купить мандарины"></button>
+    <div id="mandarins-modal-wallet"><span id="mandarins-wallet-val">20$</span></div>
+  </div>
+</div>
+
+<div id="cafe-menu-overlay" role="dialog" aria-modal="true" aria-label="Меню кафе">
+  <div id="cafe-menu-card">
+    <img id="cafe-menu-bg" src="Cafe-menu.png" alt="" aria-hidden="true">
+    <button id="cafe-menu-close" type="button" aria-label="Закрыть меню"></button>
+    <div class="drink-row-overlay" id="drink-row-chocolate"></div>
+    <button class="drink-buy-btn" id="drink-btn-chocolate" type="button" data-drink="chocolate" aria-label="Купить Горячий шоколад"></button>
+    <div class="drink-row-overlay" id="drink-row-raf"></div>
+    <button class="drink-buy-btn" id="drink-btn-raf" type="button" data-drink="raf" aria-label="Купить Пряный раф"></button>
+    <div class="drink-row-overlay" id="drink-row-tea"></div>
+    <button class="drink-buy-btn" id="drink-btn-tea" type="button" data-drink="tea" aria-label="Купить Зимний чай"></button>
+    <div class="drink-row-overlay" id="drink-row-latte"></div>
+    <button class="drink-buy-btn" id="drink-btn-latte" type="button" data-drink="latte" aria-label="Купить Карамельный латте"></button>
+    <div id="cafe-menu-wallet">20$</div>
+  </div>
+</div>
+
+<button id="phone-close-btn" type="button">← Закрыть</button>
+<button id="phone-toggle-btn" type="button" aria-label="Открыть телефон" title="Телефон">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+    <line x1="10.5" y1="5" x2="13.5" y2="5"></line>
+    <circle cx="12" cy="18" r="0.9" fill="currentColor" stroke="none"></circle>
+  </svg>
+</button>
+
+<section id="village-screen" aria-label="Центральная площадь">
+  <div id="village-topbar">
+    <button id="village-back-button" type="button">← Назад</button>
+    <button id="village-fs-btn" class="fs-btn" type="button" aria-label="Полный экран и поворот" title="Полный экран">⛶</button>
+  </div>
+  <div id="village-stage">
+    <img class="map" src="plaza.png" alt="Заснеженная новогодняя площадь с большой ёлкой и уютными домиками">
+    <button class="hotspot cafe" type="button" data-place="cafe" aria-label="Кафе"><img src="kafe.png" alt="Кафе"></button>
+    <button class="hotspot home locked" type="button" data-place="home" aria-label="Домик" aria-hidden="true"><img src="house.png" alt="Домик"></button>
+    <button class="hotspot street locked" type="button" data-place="street" aria-label="Тихая улочка" aria-hidden="true"><img src="Quiet_Street.png" alt="Тихая улочка"></button>
+    <button class="hotspot store locked" type="button" data-place="store" aria-label="Магазин" aria-hidden="true"><img src="shop.png" alt="Магазин"></button>
+    <div class="snow" id="map-snow" aria-hidden="true"></div>
+  </div>
+  <div id="village-dialogue" aria-live="polite">
+    <h2 id="dialog-title">☕ Кафе</h2>
+    <p id="dialog-text">Уютное кафе с тёплыми окнами и бесплатным вай-фаем. Именно здесь тебя ждёт Красный.</p>
+  </div>
+  <div id="village-hud" aria-label="Быстрое меню площади">
+    <div id="village-hud-buttons">
+      <button class="hud-icon-btn" id="village-inventory-btn" type="button" aria-label="Инвентарь" title="Инвентарь">
+        <img src="button-inventory.png" alt="Инвентарь">
+      </button>
+      <button class="hud-icon-btn" id="village-phone-btn" type="button" aria-label="Телефон" title="Телефон">
+        <img src="button-phone.png" alt="Телефон">
+      </button>
+      <button class="hud-icon-btn" id="village-quest-btn" type="button" aria-label="Задания" title="Задания">
+        <img src="button-quest.png" alt="Задания">
+        <span class="hud-dot" id="village-quest-dot" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div id="village-weather" aria-label="Погода">❄ -8°C · Снег</div>
+  </div>
+</section>
+
+<div id="rotate-hint" role="status" aria-live="polite">↻ Поверните телефон горизонтально</div>
+<script>
+const titleScreen=document.getElementById('title-screen');
+const introScreen=document.getElementById('intro-screen');
+const villageScreen=document.getElementById('village-screen');
+const stageBackground=document.getElementById('stage-background');
+stageBackground.addEventListener('error',()=>{
+ if(stageBackground.getAttribute('src')==='plaza-intro.png'){
+  stageBackground.src='plaza.png';
+ }
+});
+const vanya=document.getElementById('vanya');
+const characterPortrait=document.getElementById('character-portrait');
+const cafeChoices=document.getElementById('cafe-choices');
+
+const cafePlazaBtn=document.getElementById('cafe-plaza-btn');
+let redDialogueFinished=false;
+let plazaLocationsUnlocked=false;
+function unlockPlazaLocations(){
+ plazaLocationsUnlocked=true;
+ document.querySelectorAll('#village-stage .hotspot.home, #village-stage .hotspot.street, #village-stage .hotspot.store').forEach(btn=>{
+  btn.classList.remove('locked');
+  btn.removeAttribute('aria-hidden');
+ });
+}
+function updateCafePlazaButton(){
+ if(!cafePlazaBtn)return;
+ const inCafeHub=introScreen.classList.contains('visible')&&(dialoguePhase==='cafe-hub'||dialoguePhase==='cafe-intro')&&!phoneActive;
+ cafePlazaBtn.classList.toggle('visible',inCafeHub&&redDialogueFinished);
+}
+if(cafePlazaBtn){
+ cafePlazaBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  stopAutoAndSkip();
+  closePhone();
+  introScreen.classList.remove('visible');
+  introScreen.style.display='none';
+  unlockPlazaLocations();
+  villageScreen.style.display='flex';
+  villageScreen.classList.add('visible');
+  updateCafePlazaButton();
+  window.scrollTo(0,0);
+ });
+}
+
+const cafeRedBtn=document.getElementById('cafe-red-btn');
+const cafeBarBtn=document.getElementById('cafe-bar-btn');
+const redAnswerChoices=document.getElementById('red-answer-choices');
+const cafeMenuOverlay=document.getElementById('cafe-menu-overlay');
+const cafeMenuClose=document.getElementById('cafe-menu-close');
+const cafeMenuWallet=document.getElementById('cafe-menu-wallet');
+const cafeMenuBg=document.getElementById('cafe-menu-bg');
+if(cafeMenuBg){
+ cafeMenuBg.addEventListener('error',()=>{
+  if(!cafeMenuBg.dataset.retried){
+   cafeMenuBg.dataset.retried='1';
+   cafeMenuBg.src='cafe-menu.png';
+  }
+ });
+}
+const dialogueText=document.getElementById('dialogue-text');
+const speakerPlate=document.getElementById('speaker-plate');
+const speakerName=document.getElementById('speaker-name');
+const dialogueFrame=document.getElementById('dialogue-frame');
+const dialogueContent=document.getElementById('dialogue-content');
+const introSnow=document.getElementById('intro-snow');
+const phoneOverlay=document.getElementById('phone-overlay');
+const phoneChatArea=document.getElementById('phone-chat-area');
+const phoneChatsList=document.getElementById('phone-chats-list');
+const phoneListHeader=document.getElementById('phone-list-header');
+const phoneChatHeader=document.getElementById('phone-chat-header');
+const vanyaPortraits={
+ normal:'vanya-1.png',
+ talk:'Vanya_talk.png',
+ crybaby:'crybaby-vanya.png',
+ confused:'confused-vanya.png',
+ awkward:'vanya_awkward.png',
+ happyClosed:'vanya_happy_closed.png',
+ thinking:'vanya_thinking.png'
+};
+const redSprites={
+ neutral:'red-neutral.png',
+ talking:'red-talking.png',
+ irritated:'red-irritated.png',
+ skeptic:'Red_skeptic.png'
+};
+const phoneBackBtn=document.getElementById('phone-back-btn');
+const phoneHint=document.getElementById('phone-hint');
+const phoneClock=document.getElementById('phone-clock');
+const phoneCloseBtn=document.getElementById('phone-close-btn');
+const phoneToggleBtn=document.getElementById('phone-toggle-btn');
+const continueHint=document.getElementById('continue-hint');
+const dialogueControls=document.getElementById('dialogue-controls');
+const autoBtn=document.getElementById('auto-btn');
+const skipBtn=document.getElementById('skip-btn');
+let autoMode=false;
+let autoTimer=null;
+let skipMode=false;
+let skipTimer=null;
+
+function clearAutoTimer(){
+ if(autoTimer!==null){clearTimeout(autoTimer);autoTimer=null;}
+}
+function clearSkipTimer(){
+ if(skipTimer!==null){clearTimeout(skipTimer);skipTimer=null;}
+}
+function updateControlsUI(){
+ if(autoBtn){
+  autoBtn.classList.toggle('active',autoMode);
+  autoBtn.setAttribute('aria-pressed',String(autoMode));
+ }
+ if(skipBtn){
+  skipBtn.classList.toggle('active',skipMode);
+  skipBtn.setAttribute('aria-pressed',String(skipMode));
+ }
+}
+function setDialogueControlsVisible(visible){
+ if(dialogueControls)dialogueControls.classList.toggle('visible',!!visible);
+ if(!visible){
+  stopAutoAndSkip();
+ }
+}
+function stopAutoAndSkip(){
+ clearAutoTimer();
+ clearSkipTimer();
+ autoMode=false;
+ skipMode=false;
+ updateControlsUI();
+}
+function canAutoOrSkip(){
+ if(!introScreen.classList.contains('visible')||phoneActive)return false;
+ if(inventoryOverlay&&inventoryOverlay.classList.contains('active'))return false;
+ if(questOverlay&&questOverlay.classList.contains('active'))return false;
+ if(confirmOverlay&&confirmOverlay.classList.contains('active'))return false;
+ if(cafeMenuOverlay&&cafeMenuOverlay.classList.contains('active'))return false;
+ if(redAnswerChoices&&redAnswerChoices.classList.contains('active'))return false;
+ const page=currentPages[pageIndex];
+ if(!page||page.type==='choice'||page.type==='store-choice')return false;
+ return true;
+}
+function scheduleAutoAdvance(){
+ clearAutoTimer();
+ if(!autoMode||!canAutoOrSkip()||isTyping)return;
+ const delay=Math.min(2600,Math.max(1200,currentFullText.length*28));
+ autoTimer=setTimeout(()=>{
+  autoTimer=null;
+  if(autoMode&&canAutoOrSkip()&&!isTyping){
+   advanceIntro(true);
+  }
+ },delay);
+}
+function runSkipStep(){
+ clearSkipTimer();
+ if(!skipMode||!canAutoOrSkip()){
+  skipMode=false;
+  updateControlsUI();
+  return;
+ }
+ const page=currentPages[pageIndex];
+ if(isTyping){
+  finishTyping();
+ }
+ // Stop skip before phase-ending transitions like phone / plaza / choices
+ if(pageIndex>=currentPages.length-1){
+  skipMode=false;
+  updateControlsUI();
+  return;
+ }
+ advanceIntro(true);
+ if(skipMode&&canAutoOrSkip()){
+  skipTimer=setTimeout(runSkipStep,140);
+ }
+}
+
+const introPages=[
+ {scene:'bus',type:'narration',text:"Шум автобуса был привычным сопровождением в моём пути. Мало места, «блаженный» запах мандаринов, чьей-то покупной ёлки и пота от духоты переполненного транспорта."},
+ {scene:'bus',type:'narration',text:"Я держался за поручни, ведь почему-то проявил глупую вежливость и уступил женщине место, отчего сейчас мучаюсь с затёкшей поднятой рукой, но с чувством справедливости, которое покидало меня уже на сороковой минуте поездки."},
+ {scene:'bus',type:'narration',text:"Тяжело, когда твои друзья живут так далеко, едва ли мы могли свидеться все вместе, это было очень редко, и то не особо надолго, но сегодня особенный день."},
+ {scene:'bus',type:'narration',text:"Преддверие Нового года."},
+ {scene:'bus',type:'narration',text:"Впервые мы проведём такой праздник вместе, я очень ждал этот день, готовился к нему (в основном морально), а также уверял тревожную мать, что меня не продадут на органы на первой же остановке."},
+ {scene:'bus-stop',type:'narration',text:"Наконец зашумели тормоза автобуса. Куча вялых тел повалилась вон из автобуса, а некоторые наглые идиоты на остановке всё ещё не запомнили, что сначала выходят, а потом заходят."},
+ {scene:'bus-stop',type:'narration',text:"Протолкнувшись мимо кучи людей, я вырвался на холодный воздух. Ветер обдувал моё лицо и шею, ведь, похоже, мой глуповатый мозг решил, что красота не по погоде ценнее здоровья."},
+ {scene:'bus-stop',type:'speech',speaker:'Ваня',portrait:'vanya-1.png',text:'"Брр... холодно... может, всё-таки стоило брать шапку..."'},
+ {scene:'bus-stop',type:'narration',text:"Хотя портить свою причёску перед праздником мне бы не хотелось."},
+ {scene:'bus-stop',type:'narration',text:"В кармане завибрировал телефон, я, быстро достав его, посмотрел на экран: два пропущенных от Красного."},
+ {scene:'bus-stop',type:'narration',text:"Всё же связь в дороге была не лучшей, даже в роблокс не поиграть, тск."},
+ {scene:'bus-stop',type:'narration',text:"Открыв чат с ним, я просмотрел входящие сообщения."}
+];
+const postPhonePages=[
+ {scene:'bus-stop',type:'narration',text:"Ненавижу ходить в новых городах один, это всегда заканчивается слезами."},
+ {scene:'bus-stop',type:'narration',text:"Ощущаю себя потерянным ребеночком которого забыла мама..."},
+ {scene:'bus-stop',type:'speech',speaker:'Ваня',portrait:'awkward',text:'"Мой топографический кретинизм когда то меня убьет..."'},
+ {scene:'bus-stop',type:'narration',text:"Положив телефон глубоко в карман джинс, я пошел по хрустящему белому снегу прочь из остановки, которая вовсю уже провоняла сигаретным дымом."},
+ {scene:'bus-stop',type:'narration',text:"Фонарные столбы мягко освещали мой путь: мягкий желтоватый свет ламп выглядел почти волшебно в такую ночь."},
+ {scene:'bus-stop',type:'narration',text:"Снежные хлопья падали мне на плечи, заставляя сьежиться."},
+ {scene:'bus-stop',type:'narration',text:"Мне действительно стоит подумать о новом комплекте одежды."},
+ {scene:'bus-stop',type:'narration',text:"Не хотелось бы получить гайморит в ночь нового года."},
+ {scene:'bus-stop',type:'speech',speaker:'Ваня',portrait:'confused',text:'"Ебаные гугл карты. Куда я иду вообще?"'},
+ {scene:'bus-stop',type:'narration',text:"Попетляв так минут пять, наконец-то чудо Гугла свершилось, показав мне нужное местоположение центральной площади, откуда я должен попасть в кафе."},
+ {scene:'plaza-intro',type:'narration',text:"Вид был завораживающим, это определенно самая яркая часть города: центральная высокая ёлка, возвышающаяся над прохожими, яркие разноцветные лампочки гирлянд переливались яркими красками, создавая поистине теплую атмосферу вокруг."},
+ {scene:'plaza-intro',type:'speech',speaker:'Ваня',portrait:'normal',text:'"Как красиво..."'},
+ {scene:'plaza-intro',type:'speech',speaker:'Ваня',portrait:'thinking',text:'"Ладно, нельзя здесь задерживаться надолго, а то Красный убежит морозить свой сракотан где-то ещё..."'}
+];
+const cafeIntroPages=[
+ {scene:'cafe-wide',type:'narration',text:"Тёплый воздух окутал меня с облегчением после холодной улицы."},
+ {scene:'cafe-wide',type:'narration',text:"В кафе пахло корицей и свежей выпечкой — приятный аромат после потных тел автобуса."},
+ {scene:'cafe-wide',type:'narration',text:"Я осмотрелся вокруг: милый интерьер, всё уже украшено к Новому году, очень даже мило."},
+ {scene:'cafe-wide',type:'narration',text:"Наконец мои глаза нашли Красного, сидящего на отдалённом столике лицом к окну — кажись, он сидел в своём новом планшете."},
+ {scene:'cafe-wide',type:'speech',speaker:'Ваня',portrait:'normal',text:'"Фух, не убежал."'},
+ {scene:'cafe-wide',type:'narration',text:"Может, ещё заодно попить взять, раз я при деньгах (не своих)."},
+ {scene:'cafe-wide',type:'choice',text:"Выберите, куда направиться: подойти к Красному или заглянуть к барной стойке."}
+];
+const cafeRedPages=[
+ {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'happyClosed',text:'"Красный! Привет, опять задротишь во что-то?"'},
+ {scene:'cafe-closeup',type:'narration',text:"Красный наконец-то оторвался от синего зомбоящика, подняв глаза на меня."},
+ {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"Пр. Ты где шлялся так долго?"'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'skeptic',text:'"И что ты, блять, надел? Ты немного времена года попутал."'},
+ {scene:'cafe-closeup',type:'narration',text:"Я со вздохом плюхнулся на стул напротив."},
+ {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'confused',text:'"Шо ты ворчишь с порога, милок, я захотел выглядеть красиво. Может, чересчур..."'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'talk',text:'"И вообще ты сам без шапки — тебя шо, мама не учила? Меня вот учила, я просто не слушал."'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"Оно и видно."'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'irritated',text:'"Я без шапки, потому что ты мне пририсовал эти ебаные длинные патлы."'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'normal',text:'"Что?"'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"Что?"'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"Кто здесь?"'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'normal',text:'"Ветер."'},
+ {scene:'cafe-closeup',type:'narration',text:"Я посмотрел в окно. Снег, мягкий, словно пух, падал на землю, создавая поистине красивую картину."},
+ {scene:'cafe-closeup',type:'narration',text:"Конечно, когда снег растает, то с болотом по колено мне будет не до эстетики."},
+ {scene:'cafe-closeup',type:'narration',text:"Я решил разбавить тишину и продолжил говорить."},
+ {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'thinking',text:'"Так где остальные? Я думал, мы встретимся вместе."'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'talking',text:'"Они хотели прийти, но Аня сказала: «раз тут не все, то встретимся позже», и пошла заниматься делами в съёмном доме."'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'talking',text:'"Солнце же решила: раз Ани и тебя не будет, то нет смысла появляться. За Ментол я не в курсе."'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"В итоге каждый разбежался по городу, не ебу кто где, хотя мне и так норм — я в моблу за Рафу играю."'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'awkward',text:'"Ты хоть когда-то с неё слезаешь...?"'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"По праздникам. Ой."'},
+ {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'talking',text:'"Ещё что-то хочешь спросить? Реще."'}
+];
+const redTopics={
+ anya:[
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'normal',text:'"Аня занимается делами в съёмном доме?"'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'talking',text:'"Ага, вроде украшает дом к празднику, ещё она чёт бубнела про список покупок."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'awkward',text:'"Конечно, уже вижу это клише Нового года: ближе к полуночи я бегу из дому в магазин в одних шлёпанцах за майонезом для оливье."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'irritated',text:'"Не делай вид, что не потащил бы меня за собой."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'crybaby',text:'"Тск. Догадливый."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"Вообще я удивлён, что всё дошло до такого."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'thinking',text:'"М? До чего?"'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'talking',text:'"Ну... До празднования вместе. Мы и так редко встречались. ОЧЕНЬ редко, а тут целая новогодняя ночь нахуй."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'talking',text:'"И Аня ради этого сняла нам дом, не представляю сколько стоит снять дом в Новый год."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'normal',text:'"Ох, действительно... Если бы не Аня, у нас бы ничего этого не было."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"И я о том же, Аня сделала нам ахуеть какой подарок, мне такое и не снилось."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'talk',text:'"После того как она съехала на собственную квартиру, она явно стала посвободнее, да и зарплату в саду здорово повысили."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"Рил, богатая подруга у нас."'}
+ ],
+ solnce:[
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'thinking',text:'"А где же Солнце тогда, не с Аней?"'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'talking',text:'"Нет, она решила прогуляться по городу, кажись в последний раз видел её у фонтана в тихой части города."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'talk',text:'"Как бы она не потерялась в неизвестной местности."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'talking',text:'"Не бойся, хуже тебя никого не будет."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'crybaby',text:'"Б-бака!"'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"Кажись, Солнцу было сложнее всего сюда попроситься, удивительно, как её родители согласились, когда Аня подтвердила, что будет ручаться за неё."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'talk',text:'"А разве тебе не было тоже тяжело сюда выбраться?"'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'irritated',text:'"Лучше промолчу..."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'normal',text:'"Ммм... Нам стоит поставить новогодние аватарки всем чатом."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"Мне в принципе насрано, но подбирай такую, чтобы подходила под «эстетику» профиля Солнца."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'normal',text:'"Поищу, как появится время..."'}
+ ],
+ mentol:[
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'confused',text:'"А где Ментол вообще? Я не могу дозвониться до неё, и чат она не открывала."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'talking',text:'"Ваще не ебу, я ей не пишу особо, да и тут не видел."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'talk',text:'"Я думал, хотя бы вживую мы будем видеть её чаще..."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"В твоих снах."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'talking',text:'"Попробуй найди Солнце, может она в курсе."'},
+  {scene:'cafe-closeup',type:'speech',speaker:'Ваня',portrait:'normal',text:'"Уж поищу..."'}
+ ],
+ exit:[
+  {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'neutral',text:'"Орэвуар, я останусь тут с бесплатным вай-фаем сидеть, ближе к полуночи подойду к дому."'}
+ ]
+};
+const drinksData={
+ chocolate:{
+  price:4,
+  pages:[
+   {scene:'cafe-wide',type:'narration',text:'Вы ощущаете сладко-горький привкус шоколада и мгновенно согреваетесь, появляется желание выпить ещё 10.'},
+   {scene:'cafe-wide',type:'speech',speaker:'Ваня',portrait:'happyClosed',text:'"Ням! Обожаю."'},
+   {scene:'cafe-wide',type:'narration',text:'Ваня оценил этот напиток в 10/10.',rating:'green'}
+  ]
+ },
+ raf:{
+  price:5,
+  pages:[
+   {scene:'cafe-wide',type:'narration',text:'Нотка жгучести от имбиря приятно ощущается со сладкой смесью кофе.'},
+   {scene:'cafe-wide',type:'speech',speaker:'Ваня',portrait:'thinking',text:'"Никогда раньше не пробовал имбирь, хмм..."'},
+   {scene:'cafe-wide',type:'narration',text:'Ваня оценил этот напиток в 7/10.',rating:'green'}
+  ]
+ },
+ tea:{
+  price:3,
+  pages:[
+   {scene:'cafe-wide',type:'narration',text:'Смесь ягод ощущается кисло-сладко, будто взрыв ядерного реактора прямо в вашем рту.'},
+   {scene:'cafe-wide',type:'speech',speaker:'Ваня',portrait:'crybaby',text:'"Айяйяй... Не люблю ягодные..."'},
+   {scene:'cafe-wide',type:'narration',text:'Ваня оценил этот напиток в 4/10 (может проверить его на британские корни).',rating:'red'}
+  ]
+ },
+ latte:{
+  price:6,
+  pages:[
+   {scene:'cafe-wide',type:'narration',text:'Яркий взрыв сладости карамели сразу ощущается на языке с приятным хрустом печенья, вы преисполнены новогодним настроением.'},
+   {scene:'cafe-wide',type:'speech',speaker:'Ваня',portrait:'normal',text:'"Очень слащаво, беру две чашечки."'},
+   {scene:'cafe-wide',type:'narration',text:'Ваня оценил этот напиток в 10/10.',rating:'green'}
+  ]
+ }
+};
+const allDrinksDonePage={scene:'cafe-wide',type:'speech',speaker:'Ваня',portrait:'confused',text:'"Фух, зачем я столько выпил... Как нагло я трачу деньги Ани на фигню."'};
+const britishEasterEggPages=[
+ {scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'skeptic',text:'"А ты нахуя столько чая выпил, наркоман британский?"'}
+];
+const purchasedDrinks=new Set();
+let mainRedDialogueDone=false;
+let britishEasterEggShown=false;
+let allDrinksReactionShown=false;
+const phoneMessages=[
+ {from:'in',time:'21:30',text:'ало я тебе два раза звоню ты че умер?'},
+ {from:'in',time:'21:45',text:'моя жопа отмерзла тебя на остановке ждать, я в кафе сижу тут вай фай бесплатный, нифтяк'},
+ {from:'out',time:'22:10',text:'Да я только приехал нахуи, в дороге связь параша епучая'},
+ {from:'in',time:'22:12',text:'на хуи пишется слитно'},
+ {from:'in',time:'22:12',text:'кто здесь'},
+ {from:'out',time:'22:13',text:'Ща я подойду к этому кафе божечки'}
+];
+const egorMessages=[
+ {type:'badge',text:'[+20$]',time:'6:30'},
+ {from:'in',time:'4:30',text:'Это на дорогу,'},
+ {from:'out',time:'5:45',text:'Как ты поняла что я нищета'},
+ {from:'in',time:'5:50',text:'По новому скину в роблоксе'},
+ {from:'out',time:'5:56',text:'🥹🫶🏻'},
+ {from:'in',time:'6:30',text:'🧕🏻🧕🏻🧕🏻'}
+];
+const solnceMessages=[
+ {from:'out',time:'18:45',text:'Солнце ты чё опять из кастрюли не вылезаешь?'},
+ {from:'out',time:'19:23',text:'Ау житель махачкалы, ты доехала вообще?'},
+ {from:'in',time:'21:20',text:'А чо где когда'},
+ {from:'in',time:'21:20',text:'Я доехала заебися, мне Анька деньги скинула'},
+ {from:'in',time:'21:40',text:'Ваня купи мандарин я кушать хочу'},
+ {from:'out',time:'22:09',text:'Денег нет.'},
+ {from:'in',time:'22:10',text:'не пизди я знаю Аня тебе деньги кидала'},
+ {from:'out',time:'22:10',text:'Бляяя ладно'}
+];
+const mentolnyaMessages=[
+ {type:'call',text:'Отклонённый вызов',time:'19:00'},
+ {from:'out',time:'19:10',text:'Ментольня ты доехала?'},
+ {from:'out',time:'19:11',text:'Ментольня?'},
+ {from:'out',time:'19:15',text:'Еще один житель Махачкалы...'}
+];
+const phoneChats=[
+ {id:'krasnyi',name:'#ЛюблюУбьюМамуАни',messages:phoneMessages,interactive:true},
+ {id:'egor',name:'#ЕгорТравмаПисюна🧕🏻',messages:egorMessages,readOnly:true,preserveClock:'22:13'},
+ {id:'solnce',name:'#СолнцеИзВращенец',messages:solnceMessages,readOnly:true,preserveClock:'22:13'},
+ {id:'mentolnya',name:'#МентольняОчнись',messages:mentolnyaMessages,readOnly:true,preserveClock:'22:13'}
+];
+let pageIndex=0;
+let currentPages=introPages;
+let dialoguePhase='intro';
+let cafeVisited=false;
+let phoneActive=false;
+let phoneStandalone=false;
+let phoneCompleted=false;
+let phoneUnlocked=false;
+function setPhoneUnlocked(unlocked){
+ phoneUnlocked=!!unlocked;
+ [hudPhoneBtn,villagePhoneBtn].forEach(btn=>{
+  if(!btn)return;
+  btn.classList.toggle('locked',!phoneUnlocked);
+  btn.setAttribute('aria-disabled',String(!phoneUnlocked));
+ });
+}
+let phoneView='chat';
+let activeChatId='krasnyi';
+let phoneMsgIndex=0;
+let typingTimer=null;
+let isTyping=false;
+let currentFullText='';
+let charIndex=0;
+
+function stopTyping(){
+ if(typingTimer!==null){clearTimeout(typingTimer);typingTimer=null;}
+ clearAutoTimer();
+ isTyping=false;
+}
+const charColorRules=[
+ {cls:'char-anya',re:/Аня(?:и|е|у|ой|ею|ь)?/gi},
+ {cls:'char-vanya',re:/Ваня(?:и|е|ю|ей|ею)?/gi},
+ {cls:'char-red',re:/Красный(?:ого|ому|ым|ом|е)?/gi},
+ {cls:'char-solnce',re:/Солнце(?:а|у|ем|е)?/gi},
+ {cls:'char-mentol',re:/Ментол(?:а|у|ом|е|я)?/gi}
+];
+function escapeHtml(s){
+ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function buildDialogueSegments(text){
+ const matches=[];
+ charColorRules.forEach(rule=>{
+  rule.re.lastIndex=0;
+  let m;
+  while((m=rule.re.exec(text))!==null){
+   matches.push({start:m.index,end:m.index+m[0].length,text:m[0],cls:rule.cls});
+  }
+ });
+ matches.sort((a,b)=>a.start-b.start||(b.end-b.start)-(a.end-a.start));
+ const filtered=[];
+ let cursor=0;
+ for(const m of matches){
+  if(m.start>=cursor){
+   filtered.push(m);
+   cursor=m.end;
+  }
+ }
+ const segments=[];
+ let pos=0;
+ for(const m of filtered){
+  if(m.start>pos){
+   for(const ch of text.slice(pos,m.start)){
+    segments.push({type:'char',text:ch});
+   }
+  }
+  segments.push({type:'mention',text:m.text,cls:m.cls});
+  pos=m.end;
+ }
+ if(pos<text.length){
+  for(const ch of text.slice(pos)){
+   segments.push({type:'char',text:ch});
+  }
+ }
+ return segments;
+}
+let currentSegments=[];
+let segmentIndex=0;
+function renderDialogueUpTo(count){
+ const frag=document.createDocumentFragment();
+ for(let i=0;i<count;i++){
+  const seg=currentSegments[i];
+  if(seg.type==='mention'){
+   const span=document.createElement('span');
+   span.className='char-mention '+seg.cls;
+   span.textContent=seg.text;
+   frag.appendChild(span);
+  }else{
+   frag.appendChild(document.createTextNode(seg.text));
+  }
+ }
+ dialogueText.replaceChildren(frag);
+}
+function finishTyping(){
+ stopTyping();
+ renderDialogueUpTo(currentSegments.length);
+ continueHint.style.visibility='visible';
+ scheduleAutoAdvance();
+}
+function typeNextChar(){
+ if(segmentIndex>=currentSegments.length){
+  finishTyping();
+  return;
+ }
+ const seg=currentSegments[segmentIndex++];
+ renderDialogueUpTo(segmentIndex);
+ if(dialogueContent.scrollHeight>dialogueContent.clientHeight){
+  dialogueContent.scrollTop=dialogueContent.scrollHeight;
+ }
+ const lastChar=seg.text.slice(-1);
+ let delay=seg.type==='mention'?36:24;
+ if(lastChar==='.'||lastChar==='!'||lastChar==='?'||lastChar==='…')delay=140;
+ else if(lastChar===','||lastChar===';'||lastChar===':')delay=70;
+ typingTimer=setTimeout(typeNextChar,delay);
+}
+function startTyping(text){
+ stopTyping();
+ currentFullText=text;
+ currentSegments=buildDialogueSegments(text);
+ segmentIndex=0;
+ charIndex=0;
+ dialogueText.textContent='';
+ dialogueContent.scrollTop=0;
+ continueHint.style.visibility='hidden';
+ isTyping=true;
+ typingTimer=setTimeout(typeNextChar,16);
+}
+function appendPhoneMessage(msg,animate=true){
+ const activeChat=phoneChats.find(c=>c.id===activeChatId)||phoneChats[0];
+ if(msg.type==='badge'){
+  const badge=document.createElement('div');
+  badge.className='tx-badge'+(animate?'':' no-anim');
+  badge.textContent=msg.text;
+  phoneChatArea.appendChild(badge);
+  if(!activeChat.preserveClock&&msg.time)phoneClock.textContent=msg.time;
+  requestAnimationFrame(()=>{phoneChatArea.scrollTop=phoneChatArea.scrollHeight;});
+  return;
+ }
+ if(msg.type==='call'){
+  const badge=document.createElement('div');
+  badge.className='call-badge'+(animate?'':' no-anim');
+  badge.innerHTML='<svg class="call-badge-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 16.9l-3.2-2.7c-.4-.3-1-.3-1.4.1l-1.5 1.5c-1.8-.9-3.3-2.4-4.2-4.2l1.5-1.5c.4-.4.4-1 .1-1.4L10.5 5.5c-.4-.4-1-.5-1.5-.2L6.8 6.6c-.5.3-.8.9-.8 1.5 0 6.6 5.4 11.9 11.9 11.9.6 0 1.2-.3 1.5-.8l1.3-2.2c.3-.5.2-1.1-.2-1.5z"/></svg>';
+  const label=document.createElement('span');
+  label.textContent=msg.time?(msg.text+' · '+msg.time):msg.text;
+  badge.appendChild(label);
+  phoneChatArea.appendChild(badge);
+  if(!activeChat.preserveClock&&msg.time)phoneClock.textContent=msg.time;
+  requestAnimationFrame(()=>{phoneChatArea.scrollTop=phoneChatArea.scrollHeight;});
+  return;
+ }
+ const bubble=document.createElement('div');
+ bubble.className='msg '+msg.from+(animate?'':' no-anim');
+ const textEl=document.createElement('span');
+ textEl.className='msg-text';
+ textEl.textContent=msg.text;
+ const timeEl=document.createElement('span');
+ timeEl.className='msg-time';
+ timeEl.textContent=msg.time;
+ bubble.appendChild(textEl);
+ bubble.appendChild(timeEl);
+ phoneChatArea.appendChild(bubble);
+ if(!activeChat.preserveClock)phoneClock.textContent=msg.time;
+ requestAnimationFrame(()=>{phoneChatArea.scrollTop=phoneChatArea.scrollHeight;});
+}
+function renderChatMessages(count,animate=false){
+ phoneChatArea.innerHTML='';
+ const chat=phoneChats.find(c=>c.id===activeChatId)||phoneChats[0];
+ const shown=Math.max(1,Math.min(count,chat.messages.length));
+ for(let i=0;i<shown;i++){
+  appendPhoneMessage(chat.messages[i],animate);
+ }
+}
+function renderChatsList(){
+ phoneChatsList.innerHTML='';
+ phoneChats.forEach(chat=>{
+  const shownCount=(chat.readOnly||phoneStandalone||phoneCompleted)?chat.messages.length:Math.max(1,phoneMsgIndex);
+  const lastMsg=chat.messages[Math.min(shownCount,chat.messages.length)-1];
+  const item=document.createElement('button');
+  item.type='button';
+  item.className='chat-item';
+  item.innerHTML='<div class="chat-item-top"><span class="chat-item-name"></span><span class="chat-item-time"></span></div><span class="chat-item-preview"></span>';
+  item.querySelector('.chat-item-name').textContent=chat.name;
+  item.querySelector('.chat-item-time').textContent=lastMsg?lastMsg.time:'';
+  item.querySelector('.chat-item-preview').textContent=lastMsg?lastMsg.text:'';
+  item.addEventListener('click',e=>{
+   e.stopPropagation();
+   activeChatId=chat.id;
+   setPhoneView('chat');
+  });
+  phoneChatsList.appendChild(item);
+ });
+}
+function setPhoneView(view){
+ phoneView=view;
+ const isList=view==='list';
+ phoneChatsList.classList.toggle('active',isList);
+ phoneListHeader.classList.toggle('active',isList);
+ phoneChatArea.classList.toggle('hidden',isList);
+ const currentChat=phoneChats.find(c=>c.id===activeChatId)||phoneChats[0];
+ phoneChatHeader.classList.toggle('hidden',isList);
+ phoneChatHeader.textContent=currentChat.name;
+ phoneHint.style.display=(isList||phoneStandalone||currentChat.readOnly)?'none':'block';
+ if(isList){
+  renderChatsList();
+ }else{
+  const count=(currentChat.readOnly||phoneStandalone||phoneCompleted)?currentChat.messages.length:Math.max(1,phoneMsgIndex);
+  renderChatMessages(count,false);
+  if(currentChat.preserveClock)phoneClock.textContent=currentChat.preserveClock;
+ }
+}
+function openPhone(){
+ stopAutoAndSkip();
+ setDialogueControlsVisible(false);
+ stopTyping();
+ phoneStandalone=false;
+ phoneCompleted=false;
+ phoneActive=true;
+ phoneMsgIndex=1;
+ activeChatId='krasnyi';
+ introSnow.classList.remove('active');
+ phoneOverlay.classList.remove('standalone');
+ phoneCloseBtn.classList.remove('active');
+ phoneOverlay.classList.add('active');
+ setPhoneView('chat');
+ phoneOverlay.focus({preventScroll:true});
+}
+function openPhoneStandalone(){
+ if(!phoneUnlocked||phoneActive)return;
+ phoneStandalone=true;
+ phoneActive=true;
+ activeChatId='krasnyi';
+ document.body.appendChild(phoneOverlay);
+ phoneOverlay.classList.add('standalone','active');
+ phoneCloseBtn.classList.add('active');
+ setPhoneView('chat');
+ phoneOverlay.focus({preventScroll:true});
+}
+function closePhone(){
+ phoneActive=false;
+ phoneOverlay.classList.remove('active','standalone');
+ phoneCloseBtn.classList.remove('active');
+ phoneChatsList.classList.remove('active');
+ phoneListHeader.classList.remove('active');
+ phoneChatHeader.classList.add('hidden');
+ phoneChatArea.classList.remove('hidden');
+ const introStage=document.getElementById('intro-stage');
+ if(phoneOverlay.parentElement!==introStage){
+  introStage.appendChild(phoneOverlay);
+ }
+ if(!phoneStandalone&&!phoneCompleted){
+  phoneMsgIndex=0;
+  phoneChatArea.innerHTML='';
+ }
+ phoneStandalone=false;
+}
+function handlePhoneBack(e){
+ e.stopPropagation();
+ if(!phoneActive)return;
+ if(phoneView==='chat'){
+  setPhoneView('list');
+ }else if(phoneStandalone){
+  closePhone();
+ }
+}
+function advancePhone(){
+ if(!phoneActive||phoneView!=='chat'||phoneStandalone)return;
+ const currentChat=phoneChats.find(c=>c.id===activeChatId)||phoneChats[0];
+ if(currentChat.readOnly)return;
+ if(phoneMsgIndex<phoneMessages.length){
+  appendPhoneMessage(phoneMessages[phoneMsgIndex++],true);
+ }else{
+  phoneCompleted=true;
+  setPhoneUnlocked(true);
+  closePhone();
+  addQuest('meet-red','☕ Встретить Красного в кафе','Он уже ждёт тебя внутри — там тепло и бесплатный вай-фай.',true);
+  dialoguePhase='post-phone';
+  currentPages=postPhonePages;
+  pageIndex=0;
+  phoneToggleBtn.classList.remove('visible');
+  showPage();
+ }
+}
+function showPage(){
+ const page=currentPages[pageIndex];
+ if(page.scene==='bus'){
+  stageBackground.src='bus.png';
+ }else if(page.scene==='plaza-intro'){
+  stageBackground.src='plaza-intro.png';
+ }else if(page.scene==='cafe-wide'){
+  stageBackground.src='cafe-wide.png';
+ }else if(page.scene==='cafe-closeup'){
+  stageBackground.src='cafe-character-closeup.png';
+ }else if(page.scene==='store-interior'){
+  stageBackground.src='store-interior.png';
+ }else if(page.scene==='store-checkout'){
+  stageBackground.src='store-checkout.png';
+ }else{
+  stageBackground.src='bus-stop.png';
+ }
+ introSnow.classList.toggle('active',page.scene==='bus-stop'||page.scene==='plaza-intro');
+ const isChoice=page.type==='choice';
+ const isStoreChoice=page.type==='store-choice';
+ cafeChoices.classList.toggle('active',isChoice);
+ if(typeof storeChoices!=='undefined'&&storeChoices){
+  storeChoices.classList.toggle('active',isStoreChoice);
+ }
+ redAnswerChoices.classList.remove('active');
+ updateCafePlazaButton();
+ updateStorePlazaButton();
+ setDialogueControlsVisible(!isChoice);
+ if(page.type==='speech'){
+  if(page.speaker==='Красный'){
+   vanya.style.display='none';
+   characterPortrait.src=redSprites[page.redPortrait]||redSprites.neutral;
+   characterPortrait.style.display='block';
+  }else{
+   characterPortrait.style.display='none';
+   vanya.src=vanyaPortraits[page.portrait]||page.portrait;
+   vanya.style.display='block';
+  }
+  speakerPlate.style.display='flex';
+  speakerName.textContent=page.speaker;
+  dialogueText.className='';
+ }else{
+  vanya.style.display='none';
+  characterPortrait.style.display='none';
+  speakerPlate.style.display='none';
+  dialogueText.className='narration'+(page.rating==='green'?' rating-green':page.rating==='red'?' rating-red':'');
+ }
+ startTyping(page.text);
+}
+function enterCafeScene(){
+ closePhone();
+ villageScreen.classList.remove('visible');
+ villageScreen.style.display='none';
+ introScreen.style.display='flex';
+ introScreen.classList.add('visible');
+ if(!cafeVisited){
+  cafeVisited=true;
+  dialoguePhase='cafe-intro';
+  currentPages=cafeIntroPages;
+  pageIndex=0;
+ }else{
+  dialoguePhase='cafe-hub';
+  currentPages=[{scene:'cafe-wide',type:'choice',text:'Выберите, куда направиться: подойти к Красному или заглянуть к барной стойке.'}];
+  pageIndex=0;
+ }
+ showPage();
+ window.scrollTo(0,0);
+}
+const loadingScreen=document.getElementById('loading-screen');
+const loadingBarFill=document.getElementById('loading-bar-fill');
+const loadingCount=document.getElementById('loading-count');
+const loadingSkip=document.getElementById('loading-skip');
+let assetsPreloaded=false;
+let loadingFinished=false;
+
+const preloadAssetList=[
+ 'bus.png',
+ 'bus-stop.png',
+ 'plaza-intro.png',
+ 'plaza.png',
+ 'cafe-wide.png',
+ 'cafe-character-closeup.png',
+ 'kafe.png',
+ 'confirm-dialog.png',
+ 'phone.png',
+ 'dialogue-frame(1).png',
+ 'nameplate(1)-1.png',
+ 'vanya-1.png',
+ 'Vanya_talk.png',
+ 'vanya_awkward.png',
+ 'confused-vanya.png',
+ 'vanya_happy_closed.png',
+ 'vanya_thinking.png',
+ 'red-neutral.png',
+ 'red-talking.png',
+ 'red-irritated.png',
+ 'Red_skeptic.png',
+ 'button-inventory.png',
+ 'button-phone.png',
+ 'button-quest.png',
+ 'inventory-rucksack.png',
+ 'tasks-panel.png',
+ 'Cafe-menu.png',
+ 'Cafe_button.png',
+ 'Town_Square_Button.png',
+ 'house.png',
+ 'Quiet_Street.png',
+ 'shop.png',
+ 'store-interior.png',
+ 'store-checkout.png',
+ 'Mandarin_store.png',
+ 'Mandarin_invent.png',
+ 'answer_options.png'
+];
+
+function preloadImage(url){
+ return new Promise(resolve=>{
+  const img=new Image();
+  let settled=false;
+  const done=()=>{
+   if(settled)return;
+   settled=true;
+   if(img.decode){
+    img.decode().catch(()=>{}).finally(()=>resolve());
+   }else{
+    resolve();
+   }
+  };
+  img.onload=done;
+  img.onerror=done;
+  img.src=url;
+ });
+}
+
+function enterIntroNow(){
+ if(loadingFinished)return;
+ loadingFinished=true;
+ loadingScreen.classList.remove('active');
+ loadingSkip.classList.remove('visible');
+ phoneCompleted=false;
+ setPhoneUnlocked(false);
+ closePhone();
+ phoneToggleBtn.classList.remove('visible');
+ titleScreen.style.display='none';
+ villageScreen.classList.remove('visible');
+ villageScreen.style.display='none';
+ introScreen.style.display='flex';
+ introScreen.classList.add('visible');
+ dialoguePhase='intro';
+ currentPages=introPages;
+ pageIndex=0;
+ showPage();
+ window.scrollTo(0,0);
+}
+
+function startIntro(){
+ if(assetsPreloaded){
+  loadingFinished=false;
+  enterIntroNow();
+  return;
+ }
+ loadingFinished=false;
+ titleScreen.style.display='none';
+ loadingScreen.classList.add('active');
+ loadingSkip.classList.remove('visible');
+ const total=preloadAssetList.length;
+ let loaded=0;
+ loadingCount.textContent='0 / '+total;
+ loadingBarFill.style.width='0%';
+ const skipTimer=setTimeout(()=>{
+  if(!loadingFinished)loadingSkip.classList.add('visible');
+ },4500);
+ Promise.all(preloadAssetList.map(url=>preloadImage(url).then(()=>{
+  loaded++;
+  const pct=Math.round((loaded/total)*100);
+  loadingBarFill.style.width=pct+'%';
+  loadingCount.textContent=loaded+' / '+total;
+ }))).then(()=>{
+  clearTimeout(skipTimer);
+  assetsPreloaded=true;
+  setTimeout(enterIntroNow,180);
+ });
+}
+loadingSkip.addEventListener('click',()=>{
+ assetsPreloaded=true;
+ enterIntroNow();
+});
+
+function advanceIntro(fromAutoOrSkip=false){
+ if(!introScreen.classList.contains('visible')||phoneActive)return;
+ if(!fromAutoOrSkip){clearAutoTimer();if(skipMode){skipMode=false;clearSkipTimer();updateControlsUI();}}
+ if(isTyping){
+  finishTyping();
+  return;
+ }
+ const page=currentPages[pageIndex];
+ if(page&&(page.type==='choice'||page.type==='store-choice'))return;
+ if(pageIndex<currentPages.length-1){
+  pageIndex++;
+  showPage();
+ }else if(dialoguePhase==='intro'){
+  openPhone();
+ }else if(dialoguePhase==='post-phone'){
+  introScreen.classList.remove('visible');
+  introScreen.style.display='none';
+  villageScreen.style.display='flex';
+  villageScreen.classList.add('visible');
+  phoneToggleBtn.classList.remove('visible');
+  updateCafePlazaButton();
+  window.scrollTo(0,0);
+ }else if(dialoguePhase==='cafe-red'||dialoguePhase==='cafe-topic'){
+  mainRedDialogueDone=true;
+  setDialogueControlsVisible(false);
+  redAnswerChoices.classList.add('active');
+ }else if(dialoguePhase==='cafe-exit'){
+  completeQuest('meet-red',5,true);
+  dialoguePhase='cafe-hub';
+  currentPages=[{scene:'cafe-wide',type:'choice',text:'Выберите, куда направиться: подойти к Красному или заглянуть к барной стойке.'}];
+  pageIndex=0;
+  showPage();
+  updateCafePlazaButton();
+ }else if(dialoguePhase==='british-egg'){
+  dialoguePhase='cafe-hub';
+  currentPages=[{scene:'cafe-wide',type:'choice',text:'Выберите, куда направиться: подойти к Красному или заглянуть к барной стойке.'}];
+  pageIndex=0;
+  showPage();
+ }else if(dialoguePhase==='cafe-drink'){
+  if(purchasedDrinks.size===4&&!allDrinksReactionShown){
+   allDrinksReactionShown=true;
+   dialoguePhase='cafe-drink-done';
+   currentPages=[allDrinksDonePage];
+   pageIndex=0;
+   showPage();
+  }else{
+   dialoguePhase='cafe-hub';
+   currentPages=[{scene:'cafe-wide',type:'choice',text:'Выберите, куда направиться: подойти к Красному или заглянуть к барной стойке.'}];
+   pageIndex=0;
+   showPage();
+  }
+ }else if(dialoguePhase==='cafe-drink-done'){
+  dialoguePhase='cafe-hub';
+  currentPages=[{scene:'cafe-wide',type:'choice',text:'Выберите, куда направиться: подойти к Красному или заглянуть к барной стойке.'}];
+  pageIndex=0;
+  showPage();
+ }else if(dialoguePhase==='store-paid-once'){
+  dialoguePhase='store-hub';
+  currentPages=[{scene:'store-interior',type:'store-choice',text:''}];
+  pageIndex=0;
+  showPage();
+ }else if(dialoguePhase==='store-unpaid-exit'||dialoguePhase==='store-broke'||dialoguePhase==='store-checkout'){
+  if(dialoguePhase==='store-checkout'&&hasMandarinsInBag&&!mandarinsPaid){
+   walletMoney=Math.max(0,walletMoney-4);
+   mandarinsPaid=true;
+   updateCafeMenuUI();
+   updateMandarinsModalUI();
+   completeQuest('mandarins',0,true);
+   if(storeMandarinsBtn){storeMandarinsBtn.disabled=true;storeMandarinsBtn.style.pointerEvents='none';}
+   if(storeCheckoutBtn){storeCheckoutBtn.disabled=true;storeCheckoutBtn.style.pointerEvents='none';}
+   dialoguePhase='store-paid-once';
+   currentPages=[{scene:'store-interior',type:'narration',text:'Мандарины оплачены! Можно возвращаться на площадь.'}];
+   pageIndex=0;
+   showPage();
+   return;
+  }
+  dialoguePhase='store-hub';
+  currentPages=[{scene:'store-interior',type:'store-choice',text:hasMandarinsInBag&&!mandarinsPaid?'Мандарины в пакете. Подойдите к кассе, чтобы расплатиться.':'Выберите действие в магазине.'}];
+  pageIndex=0;
+  showPage();
+ }
+}
+function backToTitle(){
+ stopTyping();
+ dialoguePhase='intro';
+ currentPages=introPages;
+ pageIndex=0;
+ phoneCompleted=false;
+ setPhoneUnlocked(false);
+ closePhone();
+ phoneToggleBtn.classList.remove('visible');
+ redDialogueFinished=false;
+ introSnow.classList.remove('active');
+ cafeChoices.classList.remove('active');
+ updateCafePlazaButton();
+ introScreen.classList.remove('visible');
+ introScreen.style.display='none';
+ villageScreen.classList.remove('visible');
+ villageScreen.style.display='none';
+ titleScreen.style.display='flex';
+ window.scrollTo(0,0);
+}
+
+const hudPhoneBtn=document.getElementById('hud-phone-btn');
+const hudInventoryBtn=document.getElementById('hud-inventory-btn');
+const hudQuestBtn=document.getElementById('hud-quest-btn');
+const inventoryOverlay=document.getElementById('inventory-overlay');
+const inventoryCloseHit=document.getElementById('inventory-close-hit');
+const inventorySlotsEl=document.getElementById('inventory-slots');
+const inventoryDetailTitle=document.getElementById('inventory-detail-title');
+const inventoryDetailDesc=document.getElementById('inventory-detail-desc');
+const inventoryCountEl=document.getElementById('inventory-count');
+const inventoryMoneyEl=document.getElementById('inventory-money');
+
+const inventoryItems=[null,null,null,null,null,null];
+let selectedInventorySlot=0;
+let walletMoney=20;
+
+function renderInventory(){
+ if(!inventorySlotsEl)return;
+ inventorySlotsEl.innerHTML='';
+ let usedCount=0;
+ for(let i=0;i<6;i++){
+  const item=inventoryItems[i];
+  if(item)usedCount++;
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='inv-slot'+(i===selectedInventorySlot?' selected':'');
+  btn.setAttribute('aria-label','Слот '+(i+1));
+  if(item){
+   if(item.img){
+    const img=document.createElement('img');
+    img.className='inv-slot-img';
+    img.src=item.img;
+    img.alt=item.name||'Предмет';
+    btn.appendChild(img);
+   }else{
+    const icon=document.createElement('span');
+    icon.className='inv-slot-icon';
+    icon.textContent=item.icon;
+    btn.appendChild(icon);
+   }
+   if(item.count>1){
+    const cnt=document.createElement('span');
+    cnt.className='inv-slot-count';
+    cnt.textContent='x'+item.count;
+    btn.appendChild(cnt);
+   }
+  }
+  btn.addEventListener('click',()=>{
+   selectedInventorySlot=i;
+   renderInventory();
+  });
+  inventorySlotsEl.appendChild(btn);
+ }
+ const cur=inventoryItems[selectedInventorySlot];
+ if(cur){
+  inventoryDetailTitle.textContent=cur.name;
+  inventoryDetailDesc.textContent=cur.desc;
+ }else{
+  inventoryDetailTitle.textContent='Пустой слот';
+  inventoryDetailDesc.textContent='Здесь пока ничего нет.';
+ }
+ inventoryCountEl.textContent='Слоты: '+usedCount+' / 6';
+ inventoryMoneyEl.textContent='Кошелёк: '+walletMoney+'$';
+}
+function openInventory(){
+ if(!inventoryOverlay)return;
+ clearAutoTimer();clearSkipTimer();
+ renderInventory();
+ inventoryOverlay.classList.add('active');
+}
+function closeInventory(){
+ if(!inventoryOverlay)return;
+ inventoryOverlay.classList.remove('active');
+}
+if(hudPhoneBtn)hudPhoneBtn.addEventListener('click',openPhoneStandalone);
+if(hudInventoryBtn)hudInventoryBtn.addEventListener('click',openInventory);
+if(inventoryCloseHit)inventoryCloseHit.addEventListener('click',closeInventory);
+if(inventoryOverlay)inventoryOverlay.addEventListener('click',e=>{if(e.target===inventoryOverlay)closeInventory();});
+
+const questOverlay=document.getElementById('quest-overlay');
+const questCloseHit=document.getElementById('quest-close-hit');
+const questListEl=document.getElementById('quest-list');
+const questCountEl=document.getElementById('quest-count');
+const questDoneCountEl=document.getElementById('quest-done-count');
+
+const hudQuestDot=document.getElementById('hud-quest-dot');
+const quests=[
+ {id:'mandarins',title:'🍊 Купить мандарины для Солнца',desc:'Она уже ноет в переписке, что голодная. Загляни в магазинчик по пути.',reward:0,completed:false}
+];
+let completedQuestsCount=0;
+let hasNewQuest=false;
+const claimedQuestIds=new Set();
+const villageQuestDot=document.getElementById('village-quest-dot');
+function updateQuestBadge(){
+ const hasClaimable=quests.some(q=>q.completed&&!q.claimed);
+ const showDot=hasNewQuest||hasClaimable;
+ if(hudQuestDot)hudQuestDot.classList.toggle('active',showDot);
+ if(villageQuestDot)villageQuestDot.classList.toggle('active',showDot);
+}
+function claimQuestReward(id){
+ const idx=quests.findIndex(q=>q.id===id);
+ if(idx===-1)return;
+ const q=quests[idx];
+ const reward=Number(q.reward)||0;
+ if(reward>0){
+  walletMoney+=reward;
+  if(typeof updateCafeMenuUI==='function')updateCafeMenuUI();
+  if(inventoryMoneyEl)inventoryMoneyEl.textContent='Кошелёк: '+walletMoney+'$';
+ }
+ claimedQuestIds.add(id);
+ quests.splice(idx,1);
+ completedQuestsCount++;
+ updateQuestBadge();
+ renderQuests();
+}
+function renderQuests(){
+ if(!questListEl)return;
+ questListEl.innerHTML='';
+ const active=quests.filter(q=>!q.completed).length;
+ if(quests.length===0){
+  const empty=document.createElement('div');
+  empty.className='quest-empty';
+  empty.textContent='Пока активных заданий нет.';
+  questListEl.appendChild(empty);
+ }else{
+  quests.forEach(q=>{
+   const item=document.createElement('div');
+   item.className='quest-item'+(q.completed?' done':'');
+   const check=document.createElement('div');
+   check.className='quest-check';
+   check.textContent=q.completed?'✓':'';
+   const body=document.createElement('div');
+   body.className='quest-body';
+   const title=document.createElement('p');
+   title.className='quest-title';
+   title.textContent=q.title;
+   body.appendChild(title);
+   if(q.desc){
+    const desc=document.createElement('p');
+    desc.className='quest-desc';
+    desc.textContent=q.desc;
+    body.appendChild(desc);
+   }
+   if(q.completed&&!q.claimed){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='quest-claim-btn';
+    btn.textContent='Забрать награду ('+(q.reward||5)+'$)';
+    btn.addEventListener('click',e=>{
+     e.stopPropagation();
+     claimQuestReward(q.id);
+    });
+    body.appendChild(btn);
+   }
+   item.appendChild(check);
+   item.appendChild(body);
+   questListEl.appendChild(item);
+  });
+ }
+ if(questCountEl)questCountEl.textContent='Активно: '+active;
+ if(questDoneCountEl)questDoneCountEl.textContent='Готово: '+completedQuestsCount;
+}
+function addQuest(id,title,desc='',notify=true,reward=0){
+ const existing=quests.find(q=>q.id===id);
+ if(existing){existing.title=title;existing.desc=desc;if(reward)existing.reward=reward;renderQuests();return;}
+ quests.push({id,title,desc,reward:reward||0,completed:false,claimed:false});
+ if(notify&&!(questOverlay&&questOverlay.classList.contains('active'))){
+  hasNewQuest=true;
+  updateQuestBadge();
+ }
+ renderQuests();
+}
+function completeQuest(id,reward=5,notify=true){
+ if(claimedQuestIds.has(id))return;
+ let q=quests.find(item=>item.id===id);
+ if(q&&q.completed)return;
+ if(!q){
+  q={id,title:'☕ Встретить Красного в кафе',desc:'Вы поговорили с Красным в кафе.',reward:reward||5,completed:true,claimed:false};
+  quests.push(q);
+ }else{
+  q.completed=true;
+  q.claimed=false;
+  if(reward)q.reward=reward;
+ }
+ if(notify){
+  hasNewQuest=true;
+ }
+ updateQuestBadge();
+ renderQuests();
+}
+function removeQuest(id){
+ const idx=quests.findIndex(q=>q.id===id);
+ if(idx!==-1){quests.splice(idx,1);renderQuests();}
+}
+function openQuests(){
+ if(!questOverlay)return;
+ clearAutoTimer();clearSkipTimer();
+ hasNewQuest=false;
+ updateQuestBadge();
+ renderQuests();
+ questOverlay.classList.add('active');
+}
+function closeQuests(){
+ if(!questOverlay)return;
+ questOverlay.classList.remove('active');
+}
+if(hudQuestBtn)hudQuestBtn.addEventListener('click',openQuests);
+if(questCloseHit)questCloseHit.addEventListener('click',closeQuests);
+if(questOverlay)questOverlay.addEventListener('click',e=>{if(e.target===questOverlay)closeQuests();});
+
+const confirmOverlay=document.getElementById('confirm-overlay');
+const confirmTitle=document.getElementById('confirm-title');
+const confirmDesc=document.getElementById('confirm-desc');
+const confirmQuestion=document.getElementById('confirm-question');
+const confirmYes=document.getElementById('confirm-yes');
+const confirmNo=document.getElementById('confirm-no');
+let pendingPlace=null;
+
+const places={
+ cafe:{
+  title:'Кафе',
+  label:'Кафе',
+  desc:'Пахнет корицей, медом, и шутками про раф на кокосовом.',
+  onEnter:enterCafeScene
+ },
+ store:{
+  title:'Магазин',
+  label:'Магазин',
+  desc:'Уютный маленький магазинчик со всем нужным. Вы уже представляете, как бежите сюда в полночь в поисках чая рич манго.',
+  onEnter:enterStoreScene
+ },
+ home:{
+  title:'Домик',
+  label:'Домик',
+  desc:'Дом снятый для вас великой богачкой <span class="char-mention char-anya">Аней</span>. Там вы собираетесь провести праздничный вечер и терпеть боль в животе от смеха (или бургеров).',
+  htmlDesc:true
+ },
+ street:{
+  title:'Тихая улочка',
+  label:'Тихая улочка',
+  desc:'Более уединенная часть улиц с красивым фонтаном. Вы задаетесь вопросом, кто включает фонтаны посреди зимней ночи?'
+ },
+ lake:{
+  title:'Озеро',
+  label:'Озеро',
+  desc:'Замёрзшее озеро, покрытое гладким льдом и тихим зимним снегом.'
+ }
+};
+
+function openConfirmPlace(placeKey){
+ const entry=places[placeKey];
+ if(!entry||!confirmOverlay)return;
+ pendingPlace=placeKey;
+ confirmTitle.textContent=entry.title;
+ if(entry.htmlDesc){
+  confirmDesc.innerHTML=entry.desc;
+ }else{
+  confirmDesc.textContent=entry.desc;
+ }
+ confirmQuestion.innerHTML='Вы хотите войти в локацию <span class="loc-name"></span>?';
+ confirmQuestion.querySelector('.loc-name').textContent=entry.label||entry.title;
+ confirmOverlay.classList.add('active');
+}
+function closeConfirmPlace(){
+ pendingPlace=null;
+ if(confirmOverlay)confirmOverlay.classList.remove('active');
+}
+
+document.querySelectorAll('.hotspot').forEach(button=>button.addEventListener('click',()=>{
+ openConfirmPlace(button.dataset.place);
+}));
+if(confirmNo)confirmNo.addEventListener('click',closeConfirmPlace);
+if(confirmOverlay)confirmOverlay.addEventListener('click',e=>{if(e.target===confirmOverlay)closeConfirmPlace();});
+if(confirmYes)confirmYes.addEventListener('click',()=>{
+ const key=pendingPlace;
+ closeConfirmPlace();
+ if(key&&places[key]&&typeof places[key].onEnter==='function'){
+  places[key].onEnter();
+ }
+});
+
+function updateCafeMenuUI(){
+ if(cafeMenuWallet)cafeMenuWallet.textContent=walletMoney+'$';
+ Object.keys(drinksData).forEach(key=>{
+  const purchased=purchasedDrinks.has(key);
+  const row=document.getElementById('drink-row-'+key);
+  const btn=document.getElementById('drink-btn-'+key);
+  if(row)row.classList.toggle('purchased',purchased);
+  if(btn)btn.disabled=purchased;
+ });
+ if(inventoryMoneyEl)inventoryMoneyEl.textContent='Кошелёк: '+walletMoney+'$';
+}
+function openCafeMenu(){
+ stopAutoAndSkip();
+ updateCafeMenuUI();
+ if(cafeMenuOverlay)cafeMenuOverlay.classList.add('active');
+}
+function closeCafeMenu(){
+ if(cafeMenuOverlay)cafeMenuOverlay.classList.remove('active');
+}
+if(cafeMenuClose)cafeMenuClose.addEventListener('click',closeCafeMenu);
+if(cafeMenuOverlay)cafeMenuOverlay.addEventListener('click',e=>{if(e.target===cafeMenuOverlay)closeCafeMenu();});
+document.querySelectorAll('.drink-buy-btn').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  const key=btn.dataset.drink;
+  const drink=drinksData[key];
+  if(!drink||purchasedDrinks.has(key))return;
+  if(walletMoney<drink.price){
+   alert('Недостаточно денег в кошельке!');
+   return;
+  }
+  walletMoney-=drink.price;
+  purchasedDrinks.add(key);
+  updateCafeMenuUI();
+  closeCafeMenu();
+  cafeChoices.classList.remove('active');
+  dialoguePhase='cafe-drink';
+  currentPages=drink.pages;
+  pageIndex=0;
+  showPage();
+ });
+});
+cafeRedBtn.addEventListener('click',e=>{
+ e.stopPropagation();
+ cafeChoices.classList.remove('active');
+ if(mainRedDialogueDone){
+  if(purchasedDrinks.size===4&&!britishEasterEggShown){
+   britishEasterEggShown=true;
+   dialoguePhase='british-egg';
+   currentPages=britishEasterEggPages;
+   pageIndex=0;
+   showPage();
+  }else{
+   dialoguePhase='cafe-closeup';
+   currentPages=[{scene:'cafe-closeup',type:'speech',speaker:'Красный',redPortrait:'talking',text:'"Ещё что-то хочешь спросить? Реще."'}];
+   pageIndex=0;
+   showPage();
+   redAnswerChoices.classList.add('active');
+  }
+ }else{
+  dialoguePhase='cafe-red';
+  currentPages=cafeRedPages;
+  pageIndex=0;
+  showPage();
+ }
+});
+cafeBarBtn.addEventListener('click',e=>{
+ e.stopPropagation();
+ openCafeMenu();
+});
+document.querySelectorAll('#red-answer-choices .answer-opt-btn').forEach(btn=>{
+ btn.addEventListener('click',e=>{
+  e.stopPropagation();
+  const topic=btn.dataset.topic;
+  redAnswerChoices.classList.remove('active');
+  if(topic==='exit'){
+   redDialogueFinished=true;
+   dialoguePhase='cafe-exit';
+   currentPages=redTopics.exit;
+  }else{
+   dialoguePhase='cafe-topic';
+   currentPages=redTopics[topic];
+  }
+  pageIndex=0;
+  showPage();
+ });
+});
+
+if(autoBtn)autoBtn.addEventListener('click',e=>{
+ e.stopPropagation();
+ if(!canAutoOrSkip())return;
+ autoMode=!autoMode;
+ if(autoMode){
+  skipMode=false;
+  clearSkipTimer();
+  updateControlsUI();
+  if(!isTyping)scheduleAutoAdvance();
+ }else{
+  clearAutoTimer();
+  updateControlsUI();
+ }
+});
+if(skipBtn)skipBtn.addEventListener('click',e=>{
+ e.stopPropagation();
+ if(!canAutoOrSkip())return;
+ skipMode=!skipMode;
+ if(skipMode){
+  autoMode=false;
+  clearAutoTimer();
+  updateControlsUI();
+  runSkipStep();
+ }else{
+  clearSkipTimer();
+  updateControlsUI();
+ }
+});
+document.getElementById('title-play').addEventListener('click',startIntro);
+document.getElementById('back-button').addEventListener('click',backToTitle);
+const villageBackBtn=document.getElementById('village-back-button');
+if(villageBackBtn)villageBackBtn.addEventListener('click',()=>{
+ villageScreen.classList.remove('visible');
+ villageScreen.style.display='none';
+ introScreen.style.display='flex';
+ introScreen.classList.add('visible');
+ dialoguePhase='post-phone';
+ currentPages=postPhonePages;
+ pageIndex=postPhonePages.length-1;
+ showPage();
+ window.scrollTo(0,0);
+});
+const villagePhoneBtn=document.getElementById('village-phone-btn');
+const villageInventoryBtn=document.getElementById('village-inventory-btn');
+const villageQuestBtn=document.getElementById('village-quest-btn');
+setPhoneUnlocked(false);
+if(villagePhoneBtn)villagePhoneBtn.addEventListener('click',openPhoneStandalone);
+if(villageInventoryBtn)villageInventoryBtn.addEventListener('click',openInventory);
+if(villageQuestBtn)villageQuestBtn.addEventListener('click',openQuests);
+dialogueFrame.addEventListener('click',advanceIntro);
+dialogueFrame.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();advanceIntro();}});
+phoneBackBtn.addEventListener('click',handlePhoneBack);
+phoneCloseBtn.addEventListener('click',closePhone);
+phoneToggleBtn.addEventListener('click',openPhoneStandalone);
+phoneChatArea.addEventListener('click',e=>{
+ const currentChat=phoneChats.find(c=>c.id===activeChatId)||phoneChats[0];
+ if(currentChat.readOnly)e.stopPropagation();
+});
+phoneOverlay.addEventListener('click',advancePhone);
+phoneOverlay.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();advancePhone();}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&mandarinsModalOverlay&&mandarinsModalOverlay.classList.contains('active')){e.preventDefault();closeMandarinsModal();return;}
+  if(e.key==='Escape'&&cafeMenuOverlay&&cafeMenuOverlay.classList.contains('active')){e.preventDefault();closeCafeMenu();return;}
+ if(e.key==='Escape'&&confirmOverlay&&confirmOverlay.classList.contains('active')){e.preventDefault();closeConfirmPlace();return;}
+ if(e.key==='Escape'&&questOverlay&&questOverlay.classList.contains('active')){e.preventDefault();closeQuests();return;}
+ if(e.key==='Escape'&&inventoryOverlay&&inventoryOverlay.classList.contains('active')){e.preventDefault();closeInventory();return;}
+ if(e.key==='Escape'&&phoneActive){
+  e.preventDefault();
+  if(phoneStandalone)closePhone();
+  else if(phoneView==='list')setPhoneView('chat');
+ }
+});
+
+function createSnow(layerId,count,minDuration=6,durationSpan=9){
+ const layer=document.getElementById(layerId);
+ for(let i=0;i<count;i++){
+  const flake=document.createElement('span');
+  flake.className='flake';
+  flake.textContent=Math.random()>.5?'✦':'·';
+  flake.style.left=(Math.random()*100)+'%';
+  flake.style.animationDuration=(minDuration+Math.random()*durationSpan)+'s';
+  flake.style.animationDelay=(-Math.random()*12)+'s';
+  flake.style.opacity=(.3+Math.random()*.65);
+  layer.appendChild(flake);
+ }
+}
+
+const introFsBtn=document.getElementById('intro-fs-btn');
+const villageFsBtn=document.getElementById('village-fs-btn');
+const rotateHint=document.getElementById('rotate-hint');
+let rotateHintTimer=null;
+
+function getFullscreenElement(){
+ return document.fullscreenElement||document.webkitFullscreenElement||null;
+}
+function showRotateHint(msg='↻ Поверните телефон горизонтально'){
+ if(!rotateHint)return;
+ rotateHint.textContent=msg;
+ rotateHint.classList.add('visible');
+ if(rotateHintTimer)clearTimeout(rotateHintTimer);
+ rotateHintTimer=setTimeout(()=>{
+  rotateHint.classList.remove('visible');
+  rotateHintTimer=null;
+ },3200);
+}
+function updateFullscreenButtons(){
+ const isFs=!!getFullscreenElement();
+ [introFsBtn,villageFsBtn].forEach(btn=>{
+  if(!btn)return;
+  btn.classList.toggle('active',isFs);
+  btn.setAttribute('aria-pressed',String(isFs));
+  btn.textContent=isFs?'⤡':'⛶';
+  btn.title=isFs?'Выйти из полного экрана':'Полный экран';
+ });
+}
+async function toggleFullscreenLandscape(){
+ const isFs=!!getFullscreenElement();
+ if(isFs){
+  try{
+   if(document.exitFullscreen)await document.exitFullscreen();
+   else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+  }catch(_){}
+  try{
+   if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();
+  }catch(_){}
+  return;
+ }
+ const el=document.documentElement;
+ try{
+  if(el.requestFullscreen)await el.requestFullscreen();
+  else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+ }catch(_){
+  showRotateHint('Поверните телефон горизонтально');
+  return;
+ }
+ try{
+  if(screen.orientation&&screen.orientation.lock){
+   await screen.orientation.lock('landscape');
+  }else if(window.innerHeight>window.innerWidth){
+   showRotateHint('↻ Поверните телефон горизонтально');
+  }
+ }catch(_){
+  if(window.innerHeight>window.innerWidth){
+   showRotateHint('↻ Поверните телефон горизонтально');
+  }
+ }
+}
+if(introFsBtn)introFsBtn.addEventListener('click',e=>{e.stopPropagation();toggleFullscreenLandscape();});
+if(villageFsBtn)villageFsBtn.addEventListener('click',e=>{e.stopPropagation();toggleFullscreenLandscape();});
+document.addEventListener('fullscreenchange',updateFullscreenButtons);
+document.addEventListener('webkitfullscreenchange',updateFullscreenButtons);
+
+createSnow('title-snow',48);
+createSnow('intro-snow',34,8,10);
+renderQuests();
+createSnow('map-snow',34);
+
+const storeChoices=document.getElementById('store-choices');
+const storeMandarinsBtn=document.getElementById('store-mandarins-btn');
+const storeCheckoutBtn=document.getElementById('store-checkout-btn');
+const storePlazaBtn=document.getElementById('store-plaza-btn');
+const mandarinsModalOverlay=document.getElementById('mandarins-modal-overlay');
+const mandarinsModalClose=document.getElementById('mandarins-modal-close');
+const mandarinsBuyBtn=document.getElementById('mandarins-buy-btn');
+const mandarinsWalletVal=document.getElementById('mandarins-wallet-val');
+
+let storeVisited=false;
+let hasMandarinsInBag=false;
+let mandarinsPaid=false;
+let unpaidExitAttempts=0;
+let brokeBuyAttempts=0;
+
+const unpaidExitPool=[
+ {scene:'store-interior',type:'speech',speaker:'Ваня',portrait:'normal',text:'"Помню в десять лет своровал жвачку с магазина, какой же я бандит"'},
+ {scene:'store-interior',type:'speech',speaker:'Ваня',portrait:'confused',text:'"Охранник меня пырнет"'},
+ {scene:'store-interior',type:'speech',speaker:'Ваня',portrait:'awkward',text:'"Я забыл расплатиться на кассе... Деменция."'}
+];
+const brokeBuyPool=[
+ {scene:'store-interior',type:'speech',speaker:'Ваня',portrait:'awkward',text:'"Кажись я пропил все деньги... (на чай)"'},
+ {scene:'store-interior',type:'speech',speaker:'Ваня',portrait:'confused',text:'"Нищета..."'},
+ {scene:'store-interior',type:'speech',speaker:'Ваня',portrait:'thinking',text:'"Может поклянчить деньги у Ани...?"'}
+];
+
+function updateMandarinsModalUI(){
+ if(mandarinsWalletVal)mandarinsWalletVal.textContent=walletMoney+'$';
+ if(mandarinsBuyBtn){
+  const bought=hasMandarinsInBag||mandarinsPaid;
+  mandarinsBuyBtn.disabled=bought;
+  mandarinsBuyBtn.setAttribute('aria-disabled',String(bought));
+ }
+}
+function openMandarinsModal(){
+ if(hasMandarinsInBag||mandarinsPaid)return;
+ stopAutoAndSkip();
+ updateMandarinsModalUI();
+ if(mandarinsModalOverlay)mandarinsModalOverlay.classList.add('active');
+}
+function closeMandarinsModal(){
+ if(mandarinsModalOverlay)mandarinsModalOverlay.classList.remove('active');
+}
+if(mandarinsModalClose)mandarinsModalClose.addEventListener('click',closeMandarinsModal);
+if(mandarinsModalOverlay)mandarinsModalOverlay.addEventListener('click',e=>{
+ if(e.target===mandarinsModalOverlay)closeMandarinsModal();
+});
+
+if(mandarinsBuyBtn){
+ mandarinsBuyBtn.addEventListener('click',()=>{
+  if(hasMandarinsInBag||mandarinsPaid)return;
+  const price=4;
+  if(walletMoney<price){
+   closeMandarinsModal();
+   if(storeChoices)storeChoices.classList.remove('active');
+   const line=brokeBuyPool[brokeBuyAttempts%brokeBuyPool.length];
+   brokeBuyAttempts++;
+   dialoguePhase='store-broke';
+   currentPages=[line];
+   pageIndex=0;
+   showPage();
+   return;
+  }
+  hasMandarinsInBag=true;
+  const emptyIdx=inventoryItems.findIndex(x=>x===null);
+  if(emptyIdx!==-1){
+   inventoryItems[emptyIdx]={
+    id:'mandarins',
+    img:'Mandarin_invent.png',
+    icon:'🍊',
+    count:1,
+    name:'Мандарины',
+    desc:'Мягкие и сочные на вид. Запах сразу наполняет вас новогодним настроением, которое быстро может испариться, если там окажутся косточки.'
+   };
+   selectedInventorySlot=emptyIdx;
+  }
+  updateMandarinsModalUI();
+  closeMandarinsModal();
+  dialoguePhase='store-hub';
+  currentPages=[{scene:'store-interior',type:'store-choice',text:'Мандарины в пакете. Теперь нужно расплатиться на кассе.'}];
+  pageIndex=0;
+  showPage();
+ });
+}
+
+function updateStorePlazaButton(){
+ if(!storePlazaBtn)return;
+ const bought=hasMandarinsInBag||mandarinsPaid;
+ const inStore=introScreen.classList.contains('visible')&&(dialoguePhase==='store-hub'||dialoguePhase==='store-intro')&&!phoneActive;
+ storePlazaBtn.classList.toggle('visible',inStore&&bought);
+}
+function exitStoreToPlaza(){
+ stopAutoAndSkip();
+ closePhone();
+ closeMandarinsModal();
+ if(storeChoices)storeChoices.classList.remove('active');
+ updateStorePlazaButton();
+ introScreen.classList.remove('visible');
+ introScreen.style.display='none';
+ unlockPlazaLocations();
+ villageScreen.style.display='flex';
+ villageScreen.classList.add('visible');
+ window.scrollTo(0,0);
+}
+if(storePlazaBtn){
+ storePlazaBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(!mandarinsPaid){
+   if(storeChoices)storeChoices.classList.remove('active');
+   let page;
+   if(unpaidExitAttempts===0){
+    page={scene:'store-interior',type:'speech',speaker:'Ваня',portrait:'awkward',text:'"Я не могу выйти не расплатившись..."'};
+   }else{
+    page=unpaidExitPool[(unpaidExitAttempts-1)%unpaidExitPool.length];
+   }
+   unpaidExitAttempts++;
+   dialoguePhase='store-unpaid-exit';
+   currentPages=[page];
+   pageIndex=0;
+   showPage();
+   return;
+  }
+  exitStoreToPlaza();
+ });
+}
+function enterStoreScene(){
+ closePhone();
+ villageScreen.classList.remove('visible');
+ villageScreen.style.display='none';
+ introScreen.style.display='flex';
+ introScreen.classList.add('visible');
+ if(!storeVisited){
+  storeVisited=true;
+  dialoguePhase='store-intro';
+  currentPages=[
+   {scene:'store-interior',type:'narration',text:'Внутри пахнет хвоей, мандаринами и тихой новогодней суетой.'},
+   {scene:'store-interior',type:'store-choice',text:'Выберите действие у мандаринов или на кассе.'}
+  ];
+ }else{
+  dialoguePhase='store-hub';
+  if(mandarinsPaid){if(storeMandarinsBtn){storeMandarinsBtn.disabled=true;storeMandarinsBtn.style.pointerEvents='none';}if(storeCheckoutBtn){storeCheckoutBtn.disabled=true;storeCheckoutBtn.style.pointerEvents='none';}}
+  currentPages=[{scene:'store-interior',type:'store-choice',text:mandarinsPaid?'':(hasMandarinsInBag?'Мандарины в пакете. Подойдите к кассе, чтобы расплатиться.':'Выберите действие у мандаринов или на кассе.')}];
+ }
+ pageIndex=0;
+ showPage();
+ window.scrollTo(0,0);
+}
+if(storeMandarinsBtn){
+ storeMandarinsBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(hasMandarinsInBag||mandarinsPaid)return;
+  openMandarinsModal();
+ });
+}
+const storeCheckoutPages=[
+ {scene:'store-checkout',type:'narration',text:'Я подошел к кассе, выложив пакет сочных мандарин.'},
+ {scene:'store-checkout',type:'narration',text:'Кассирша, по виду не самая радостная, пробивала мне этот несчастный пакет.'},
+ {scene:'store-checkout',type:'narration',text:'Неудивительно, я бы тоже ходил с такой миной, если бы меня заставили надеть эту шапку и пробивать товары вплоть до 23:00 в новогоднюю ночь...'},
+ {scene:'store-checkout',type:'narration',text:'Пробив свои товары я выдохнул, держа пакет в своих руках.'},
+ {scene:'store-checkout',type:'speech',speaker:'Ваня',portrait:'thinking',text:'"Осталось отнести эти сукафрукты Солнцу, интересно она ещё не упала в фонтан от голода?"'}
+];
+if(storeCheckoutBtn){
+ storeCheckoutBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(mandarinsPaid)return;
+  if(storeChoices)storeChoices.classList.remove('active');
+  dialoguePhase='store-checkout';
+  if(hasMandarinsInBag){
+   currentPages=storeCheckoutPages;
+  }else{
+   currentPages=[{scene:'store-checkout',type:'narration',text:'Кассирша ждёт у стойки — сначала возьмите мандарины у ящика.'}];
+  }
+  pageIndex=0;
+  showPage();
+ });
+}
+
+</script>
+</body>
+</html>
